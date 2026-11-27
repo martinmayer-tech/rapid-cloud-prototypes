@@ -1,7 +1,7 @@
 ---
 title: "Initiative: 0000001 - Rapid prototypes"
 summary: "Scaffold the prototype repo and build da-brain, a Claude second brain that runs on a Mac or in the cloud."
-status: "proposed"  # proposed | charted | active | delivered | blocked
+status: "charted"  # proposed | charted | active | delivered | blocked
 ---
 # Initiative: 0000001 - Rapid prototypes
 
@@ -9,7 +9,7 @@ status: "proposed"  # proposed | charted | active | delivered | blocked
 
 **Branch:** initiative/0000001-rapid-prototypes
 
-**Status:** proposed
+**Status:** charted
 
 **Position:** 1
 
