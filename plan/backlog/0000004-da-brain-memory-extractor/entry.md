@@ -27,9 +27,12 @@ Logged interactions hold facts, preferences, decisions, and entities, but nothin
 - Deduplicate against stored memories by embedding similarity and store only novel items.
 - `log_interaction` starts extraction in the background and returns at once.
 - A CLI and API wrapper on the Anthropic SDK: it retrieves context with `search_brain`, asks Claude, then logs the pair.
+- Extract entities and the relations between them. Store them in SQLite tables `entities`, `memory_entities`, and `relations`.
+- Add a `search_brain` option that expands results through shared entities, using recursive SQL for up to 3 hops.
+- Keep all graph access behind the storage interface, so a graph database can replace it later.
 - Tests stub the Claude call. No test needs `ANTHROPIC_API_KEY`.
 
-Done when a test logs an interaction with a stubbed extractor and finds only the novel memories stored.
+Done when a test logs an interaction with a stubbed extractor and finds only the novel memories stored. A second test finds a memory two hops away through a shared entity.
 
 ## Why Deferred
 

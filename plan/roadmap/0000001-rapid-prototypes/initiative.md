@@ -34,7 +34,7 @@ status: "proposed"  # proposed | charted | active | delivered | blocked
 |------|-----------|--------|------|
 | 1 | none | none | none |
 | 2 | da-brain | New SQLite tables `interactions` and `memories` with the brief's columns. New FTS5 and `sqlite-vec` virtual tables that index them. A `schema_version` table for migrations. | additive |
-| 3 | da-brain | none | none |
+| 3 | da-brain | New SQLite tables `entities`, `memory_entities`, and `relations` for the entity graph | additive |
 | 4 | da-brain | none | none |
 | 5 | da-brain | none | none |
 
@@ -70,6 +70,7 @@ status: "proposed"  # proposed | charted | active | delivered | blocked
 | 2 | Hybrid search needs a rank merge method | Use reciprocal rank fusion of the FTS5 and vector ranks | none |
 | 3 | No `ANTHROPIC_API_KEY` in the step session | Stub the Claude client in every test. Never ask for or read a key. | none |
 | 3 | Structured outputs do not fit the extraction shape | Use a strict tool definition with `tool_choice` `auto` | none |
+| 3 | Entity names differ only in case or spacing | Normalise to lower case with single spaces before matching. No fuzzy matching. | none |
 | 3 | Background extraction needs a worker | Use a thread pool in the server process. No queue service. | none |
 | 4 | Claude Desktop cannot run in CI | Test the stdio server as a subprocess with an MCP client. The human runs the Desktop check after delivery. | none |
 | 4 | Claude Code hooks need a script | May add `src/da-brain/hooks/` scripts and a sample `.claude/settings.json` snippet under `docs/da-brain/` | none |
@@ -92,6 +93,7 @@ status: "proposed"  # proposed | charted | active | delivered | blocked
 | 2 | A test calls each MCP tool through an in-process client and finds the rows and vault files | None. Fake embedder, fixed data. | local |
 | 2 | Hybrid search ranks an exact keyword match in the top 3 | Fixed data with a fake embedder gives a fixed order | local |
 | 3 | A stubbed extraction stores only the novel memories | None. Stubbed model. | local |
+| 3 | A graph-expanded `search_brain` returns a memory linked two hops away through a shared entity | None. Fixed data. | local |
 | 4 | A stdio subprocess smoke test logs and finds an interaction | Subprocess start time varies. Use a 30-second timeout. | local |
 | 5 | The container rejects a request with no credential and serves one with a valid token | Container start time varies. Use a 60-second timeout. | CI |
 
