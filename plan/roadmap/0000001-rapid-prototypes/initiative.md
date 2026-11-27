@@ -1,7 +1,7 @@
 ---
 title: "Initiative: 0000001 - Rapid prototypes"
 summary: "Scaffold the prototype repo and build da-brain, a Claude second brain that runs on a Mac or in the cloud."
-status: "charted"  # proposed | charted | active | delivered | blocked
+status: "blocked"  # proposed | charted | active | delivered | blocked
 ---
 # Initiative: 0000001 - Rapid prototypes
 
@@ -9,7 +9,9 @@ status: "charted"  # proposed | charted | active | delivered | blocked
 
 **Branch:** initiative/0000001-rapid-prototypes
 
-**Status:** charted
+**Status:** blocked
+
+**Blocked reason:** The driver needs a working `gh` CLI and a long-running host. The cloud session has neither. On 2026-11-27 the human chose single-feature releases instead: 0000007, then the extractor, then the remote brain.
 
 **Position:** 1
 
