@@ -5,3 +5,19 @@ CLAUDE.md
 # Reply-prefix misses log, written by the check-reply-prefix hook (0000342).
 # Local to each machine and never committed.
 plan/.prefix-misses.log
+
+# Python build and test output (da-brain and later prototypes)
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# da-brain data folders, if a test or a person points DA_BRAIN_HOME inside the repo
+brain.db
+brain.db-*
+journal/
+vault/
+pending/
+core.sock
+core.lock
+core.log*

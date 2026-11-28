@@ -115,6 +115,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `pending` |
 
 ---
+- RED: U2 package and test harness (code, 2026-11-28T14:43:30Z)
+- GREEN: U2 package and test harness (code, 2026-11-28T14:43:30Z)
+- Done: U2 package and test harness (code, inline, none, 2026-11-28T14:43:30Z)
 
 ## Summary (filled at ship, P4)
 
