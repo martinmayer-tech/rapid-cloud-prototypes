@@ -105,14 +105,14 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-11-28T14:40:13Z` |
-| End | `pending` |
-| Wall clock | `pending` |
+| End | `2026-11-28T15:12:40Z` |
+| Wall clock | `32` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
-| Agents spawned | `0` |
+| Agents spawned | `9` |
 | MCP calls | `0` |
-| Parallel task batches | `0` |
-| Notes | `pending` |
+| Parallel task batches | `3` |
+| Notes | `9 primary-tier (sonnet) agents. U1, U2, and U12 inline. Batch 4 ran U8 then U9.` |
 
 - RED: U2 package and test harness (code, 2026-11-28T14:43:30Z)
 - GREEN: U2 package and test harness (code, 2026-11-28T14:43:30Z)
@@ -189,6 +189,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Departure: U12 is an unplanned inline unit. U11 found that no code named `az login` on a sign-in failure, which the design requires. U12 adds `EmbeddingAuthError` and a writer warning, and retires backlog entry 0000025 (2026-11-28T15:11:41Z).
 - Tests run: REQ-004: tests/test_auth_hint.py, tests/test_embedder.py, tests/test_core.py, 74 passed, 1 skipped (2026-11-28T15:11:41Z)
 - Docs drift fixed: ADR-0001 and the design now name `MCPServer`. ADR-0003 names the journal file `{time_ns}-{request_id}.json` (2026-11-28T15:11:41Z).
+- Tests run: full suite: 252 passed, 0 failed, 1 deselected (Azure) (2026-11-28T15:12:40Z)
+- Gate: autonomous run, no stop.
+- Complete: P2 (2026-11-28T15:12:40Z)
 
 ## Summary (filled at ship, P4)
 
