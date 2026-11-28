@@ -127,6 +127,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U1 scaffold (content, inline, none, 2026-11-28T14:44:24Z)
 - Tests run: REQ-001: tests/test_repo_scaffold.py (2026-11-28T14:44:24Z)
 - Prose baseline: first baseline written with `plan/backlog/index.md` staged, so the pack's generated passive line counts as baseline. 7 files in the baseline (2026-11-28T14:44:24Z).
+- In progress: U3 storage and schema (2026-11-28T14:44:46Z)
+- In progress: U4 embedder and chunker (2026-11-28T14:44:46Z)
+- In progress: U10 CI workflow (2026-11-28T14:44:46Z)
 
 ## Summary (filled at ship, P4)
 
