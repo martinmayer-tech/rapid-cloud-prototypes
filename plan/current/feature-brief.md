@@ -105,7 +105,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 | Durability | 0 lost and 0 duplicated writes | A test queues 1,000 writes, stops the core with `SIGKILL` part-way, restarts it, and finds exactly 1,000 distinct rows |
 | Availability | Local process. Not applicable. | none |
 | Throughput | Single user | none |
-| Security | Data stays on the machine. No network calls at run time except the embedding model's first download. | Test and review |
+| Security | Data classed personal and confidential. Data folder mode `0700`, socket mode `0600`, no TCP port, no text in logs, data excluded from git. | Tests check modes and the absence of a TCP listener. Review checks logs and `.gitignore`. |
 
 ## Constraints and Assumptions
 
