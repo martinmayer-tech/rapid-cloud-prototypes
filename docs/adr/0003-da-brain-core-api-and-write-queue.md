@@ -20,7 +20,7 @@ ADR-0002 makes the core service the only writer. Embedding is slow because it ca
 ## Decision
 
 - The core serves HTTP under `/v1/` on `core.sock` in the data folder, at mode `0600`, with no TCP port.
-- Each write request gets a `request_id`. The API writes `journal/{request_id}.json` through a temporary name and rename, then enqueues it, then returns `202` with the id.
+- Each write request gets a `request_id`. The API writes `journal/{time_ns}-{request_id}.json` through a temporary name and rename, then enqueues it, then returns `202` with the id.
 - One writer thread embeds and stores each entry in one SQLite transaction, then deletes the journal file.
 - Each stored row keeps `request_id` under a unique index. At start, the writer replays the journal and skips ids it already stored.
 - Reads go straight to SQLite through write-ahead logging and never wait for the queue.

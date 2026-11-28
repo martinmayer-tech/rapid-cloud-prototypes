@@ -118,7 +118,6 @@ quality:
     - "0000022 No API to update or delete a memory (scope decision)"
     - "0000023 No latency target or benchmark (scope decision)"
     - "0000024 Core start and stop helpers are duplicated across test files"
-    - "0000025 The core log does not name az login when Azure sign-in fails"
   quirks:
     - "python-frontmatter strips edge whitespace from a vault body on load"
     - "mcp 2.x renamed FastMCP to MCPServer, and httpx ships as httpx2"

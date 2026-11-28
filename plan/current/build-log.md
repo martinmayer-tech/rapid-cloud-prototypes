@@ -183,6 +183,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U11 living docs and config (docs, primary, high, 2026-11-28T15:10:25Z)
 - Tests run: REQ-007: tests/test_config_files.py, 3 passed (2026-11-28T15:10:25Z)
 - Fix: `.gitignore` ignored every `CLAUDE.md`. A negation rule now tracks `src/*/CLAUDE.md` (2026-11-28T15:10:25Z).
+- RED: U12 az login hint (code, 2026-11-28T15:10:44Z)
+- GREEN: U12 az login hint (code, 2026-11-28T15:11:41Z)
+- Done: U12 az login hint (code, inline, none, 2026-11-28T15:11:41Z)
+- Departure: U12 is an unplanned inline unit. U11 found that no code named `az login` on a sign-in failure, which the design requires. U12 adds `EmbeddingAuthError` and a writer warning, and retires backlog entry 0000025 (2026-11-28T15:11:41Z).
+- Tests run: REQ-004: tests/test_auth_hint.py, tests/test_embedder.py, tests/test_core.py, 74 passed, 1 skipped (2026-11-28T15:11:41Z)
+- Docs drift fixed: ADR-0001 and the design now name `MCPServer`. ADR-0003 names the journal file `{time_ns}-{request_id}.json` (2026-11-28T15:11:41Z).
 
 ## Summary (filled at ship, P4)
 

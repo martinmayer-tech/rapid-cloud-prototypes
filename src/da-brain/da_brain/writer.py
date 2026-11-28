@@ -17,7 +17,7 @@ import threading
 import time
 import uuid
 
-from da_brain.embedder import Embedder, EmbeddingError, chunk_text
+from da_brain.embedder import AZ_LOGIN_HINT, Embedder, EmbeddingAuthError, EmbeddingError, chunk_text
 from da_brain.journal import Journal, JournalEntry
 from da_brain.models import ChunkInput
 from da_brain.storage import Storage
@@ -212,9 +212,11 @@ class Writer:
                 vectors = self.embedder.embed(texts)
                 if len(vectors) != len(texts):
                     raise EmbeddingError("The embedder returned the wrong number of vectors.")
-            except EmbeddingError:
+            except EmbeddingError as exc:
                 vectors = None
                 log.warning("event=embedding_failed request_id=%s chunks=%d", entry.request_id, len(texts))
+                if isinstance(exc, EmbeddingAuthError):
+                    log.warning("event=azure_sign_in_failed hint=%r", AZ_LOGIN_HINT)
         if vectors is None:
             return [ChunkInput(seq=i, text=text) for i, text in enumerate(texts)]
         return [ChunkInput(seq=i, text=text, embedding=vector, model=self.embedder.model)
@@ -246,8 +248,10 @@ class Writer:
                 vectors = self.embedder.embed([text for _, text in batch])
                 if len(vectors) != len(batch):
                     raise EmbeddingError("The embedder returned the wrong number of vectors.")
-            except EmbeddingError:
+            except EmbeddingError as exc:
                 log.warning("event=repair_embedding_failed chunks=%d", len(batch))
+                if isinstance(exc, EmbeddingAuthError):
+                    log.warning("event=azure_sign_in_failed hint=%r", AZ_LOGIN_HINT)
                 break
             for (chunk_id, _), vector in zip(batch, vectors, strict=True):
                 self.storage.set_chunk_embedding(chunk_id, vector, self.embedder.model)

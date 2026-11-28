@@ -30,6 +30,33 @@ class EmbeddingError(Exception):
     """The embedder could not produce vectors. The message holds no input text."""
 
 
+class EmbeddingAuthError(EmbeddingError):
+    """Azure refused the sign-in, for example after the az login session ended."""
+
+
+# Shown in logs when Azure sign-in fails (risk R-004).
+AZ_LOGIN_HINT = "Azure sign-in failed. Run az login, then check the role on the Azure OpenAI resource."
+
+_AUTH_ERROR_NAMES = frozenset({
+    "ClientAuthenticationError",
+    "CredentialUnavailableError",
+    "AuthenticationError",
+    "PermissionDeniedError",
+})
+
+
+def _is_auth_failure(exc: BaseException) -> bool:
+    """True when the error, or an error it wraps, is a sign-in or permission failure."""
+    seen: set[int] = set()
+    current: BaseException | None = exc
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if any(cls.__name__ in _AUTH_ERROR_NAMES for cls in type(current).__mro__):
+            return True
+        current = current.__cause__ or current.__context__
+    return False
+
+
 class Embedder(Protocol):
     model: str
     dimensions: int
@@ -125,6 +152,8 @@ class AzureEmbedder:
                 items.sort(key=lambda i: i.index)
             vectors = [list(i.embedding) for i in items]
         except Exception as exc:
+            if _is_auth_failure(exc):
+                raise EmbeddingAuthError(f"Azure sign-in failed ({type(exc).__name__}).") from None
             raise EmbeddingError(f"Azure embedding call failed ({type(exc).__name__}).") from None
         if len(vectors) != len(texts):
             raise EmbeddingError("Azure returned a different number of vectors than texts.")

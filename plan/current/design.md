@@ -41,7 +41,7 @@
   - Hybrid search: FTS5 rank and `sqlite-vec` rank, merged by reciprocal rank fusion, with citations.
   - Embedder interface: Azure OpenAI `text-embedding-3-small` backend through the `openai` SDK, and a fake backend for tests. Long texts split into overlapping chunks. Each vector stores its model name.
   - Vault writer: Markdown with YAML frontmatter through `python-frontmatter`. Writes and repairs files from the database.
-  - MCP adapter: FastMCP over stdio and streamable HTTP. Tools `save_memory`, `log_interaction`, `search_brain`. Resource `brain://recent-context`. Starts the core when none runs.
+  - MCP adapter: `MCPServer` (formerly FastMCP) over stdio and streamable HTTP. Tools `save_memory`, `log_interaction`, `search_brain`. Resource `brain://recent-context`. Starts the core when none runs.
   - Hook client: called by Claude Code `UserPromptSubmit` and `Stop` hooks. Logs each turn and always exits 0.
 - Data ownership: da-brain core service -> `brain.db`, the write journal, and `vault/`. No other process writes them.
 - Deployment: a local process on the human's Mac, started on demand by the MCP adapter. The data folder is `~/.da-brain/`, which `DA_BRAIN_HOME` overrides. An optional `launchd` agent file starts it at login.

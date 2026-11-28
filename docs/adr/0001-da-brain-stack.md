@@ -20,7 +20,7 @@ da-brain is a local-first second brain for Claude. It must run on a Mac with no 
 ## Decision
 
 - Python 3.12 or later, managed by `uv`.
-- The official `mcp` Python SDK (FastMCP) for the MCP adapter. Starlette and uvicorn, from its dependency tree, for the core API.
+- The official `mcp` Python SDK for the MCP adapter. Version 2 names its server class `MCPServer`, formerly FastMCP. Starlette and uvicorn, from its dependency tree, for the core API.
 - SQLite through the standard `sqlite3` module, with write-ahead logging, FTS5 for keyword search, and `sqlite-vec` for vector search, in one file.
 - `pytest` for tests and GitHub Actions for CI.
 - No ORM. All SQL lives behind one storage interface.

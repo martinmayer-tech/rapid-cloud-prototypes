@@ -172,7 +172,7 @@ One test calls the real Azure service. It skips unless you set `DA_BRAIN_AZURE_E
 |---------|---------------|
 | A tool says "The da-brain is unavailable" | The core stopped after the adapter started. Restart Claude Desktop or Claude Code. See backlog entry 0000021. |
 | The tools do not appear in Claude Desktop | Check the JSON syntax and the absolute paths in the config. Use the output of `which uv`. Quit with Cmd+Q and reopen. |
-| Search returns `"vector": false`, or only keyword matches | The login expired, the role is missing, or the Azure variables are not set. Run `az login`, check steps 4 and 6, and restart the core. Rows keep storing, and the writer fills the vectors within 10 minutes of a good sign-in. |
+| Search returns `"vector": false`, or only keyword matches | The login expired, the role is missing, or the Azure variables are not set. A sign-in failure logs `event=azure_sign_in_failed` in `core.log`. Run `az login`, check steps 4 and 6, and restart the core. Rows keep storing, and the writer fills the vectors within 10 minutes of a good sign-in. |
 | No row appears after a save | Read `~/.da-brain/core.log`. The lines name events such as `stored`, `embedding_failed`, and `store_failed`. They hold no request text. |
 | A stale `core.sock` after a crash | The next client starts a new core, which removes the old socket. If it still fails, delete `~/.da-brain/core.sock` and retry. |
 | A core process exits with code 3 | Another core already runs for this data folder. This is normal when two clients start together. The adapter does not show it. Run `uv run da-brain-core` by hand to read the message. |
