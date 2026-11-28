@@ -275,3 +275,12 @@ def test_req_009_server_error_raises_core_unavailable(settings: Settings, tmp_pa
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_req_004_client_requests_never_log_the_query_text(live: CoreClient, caplog: pytest.LogCaptureFixture) -> None:
+    """The MCP SDK logs at INFO to stderr, and Claude Desktop keeps that stderr in its logs."""
+    import logging
+
+    with caplog.at_level(logging.DEBUG):
+        live.search("secret-query-text-41x", limit=1)
+    assert "secret-query-text-41x" not in caplog.text

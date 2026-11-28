@@ -12,6 +12,7 @@ winner.
 
 from __future__ import annotations
 
+import logging
 import subprocess
 import sys
 import time
@@ -23,6 +24,12 @@ from da_brain.config import Settings
 
 EXIT_ALREADY_RUNNING = 3
 POLL_SECONDS = 0.1
+
+# httpx2 logs each request URL at INFO, and a search URL holds the query text.
+# The MCP SDK sends INFO logs to stderr, which Claude Desktop keeps in its log
+# files. Keep the HTTP client quiet below WARNING, so no request text reaches a log.
+for _name in ("httpx2", "httpcore2"):
+    logging.getLogger(_name).setLevel(logging.WARNING)
 
 
 class CoreUnavailable(Exception):

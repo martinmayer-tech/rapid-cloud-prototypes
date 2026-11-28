@@ -213,6 +213,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Typecheck: none declared in the stack. Skipped (2026-11-28T15:14:53Z).
 - Build: `uv build` made `da_brain-0.1.0` sdist and wheel (2026-11-28T15:14:53Z).
 - Archetype gates: none installed, exit 0 (2026-11-28T15:14:53Z).
+- RED: P3 cycle 2 adapter log leak (code, 2026-11-28T15:16:23Z)
+- GREEN: P3 cycle 2 adapter log leak (code, 2026-11-28T15:17:10Z)
+- Done: P3 cycle 2 adapter log leak (code, inline, none, 2026-11-28T15:17:10Z)
+- P3 cycle 2: check verify by execution. Error: the MCP adapter's stderr held `GET /v1/search?q=British+English`. Root cause: `httpx2` logs each request URL at INFO, and the MCP SDK sends INFO to stderr, which Claude Desktop keeps in its logs. Fix: `client.py` holds `httpx2` and `httpcore2` at WARNING. Result: a new test passes, and the adapter's stderr held 0 lines in a rerun (2026-11-28T15:17:10Z).
+- Rework: REQ-004: client.py log level, so no search text reaches the adapter's stderr (2026-11-28T15:17:10Z)
+- Tests run: REQ-003, REQ-004, REQ-007, REQ-008: tests/test_client.py, tests/test_mcp.py, tests/test_hook.py, 54 passed (2026-11-28T15:17:10Z)
 
 ## Summary (filled at ship, P4)
 
