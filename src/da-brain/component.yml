@@ -1,0 +1,125 @@
+# RAVINTIO Component Manifest
+id: "da-brain"
+name: "da-brain"
+feature: "0000007-da-brain-core"
+version: "0.1.0"
+status: "planned"
+type: "component-pack"
+domain: "personal-knowledge"
+summary: "A local second brain that stores and searches Claude requests, answers, and memories over MCP."
+systemContext: "Claude Desktop and Claude Code start an MCP adapter, which calls the da-brain core service on a Unix socket. The core owns a SQLite brain and a Markdown vault on the human's Mac, and embeds text with Azure OpenAI."
+
+purpose:
+  responsibleFor:
+    - "Storing memories and request and answer pairs"
+    - "Hybrid keyword and vector search with citations"
+    - "Mirroring memories to an Obsidian-readable Markdown vault"
+  notResponsibleFor:
+    - "Extracting memories with a model (release 2)"
+    - "Remote access or multi-user auth (release 3)"
+    - "Backup and restore (entry 0000012)"
+    - "Syncing vault edits back into the database"
+
+responsibilities:
+  - "Own brain.db, the write journal, and the vault as the only writer (ADR-0002)"
+  - "Serve the core API on a Unix socket and queue writes through one writer (ADR-0003)"
+  - "Expose save_memory, log_interaction, search_brain, and brain://recent-context over MCP"
+  - "Log each Claude Code turn through the hook client"
+
+exceptions:
+  - "Never open a TCP port in release 1"
+  - "Never log request or output text"
+  - "Never store an API key"
+
+stack:
+  language: "python"
+  runtime: "python"
+  framework: "starlette"
+  frontend: "none"
+  styling: "none"
+  componentLibrary: "none"
+  database: "sqlite"
+  orm: "none"
+  testing: "pytest"
+  iac: "none"
+  cloud: "azure"
+  compute: "none"
+  ci: "github-actions"
+
+contract:
+  apiSpec: "plan/current/openapi-spec.yaml"
+  inputs:
+    - name: "save_memory"
+      type: "mcp-tool"
+      description: "Queue a memory with content, category, and tags"
+    - name: "log_interaction"
+      type: "mcp-tool"
+      description: "Queue a request and answer pair with a session id and tags"
+    - name: "search_brain"
+      type: "mcp-tool"
+      description: "Hybrid search over memories and interactions"
+    - name: "da-brain-hook"
+      type: "cli"
+      description: "Claude Code hook payload on stdin"
+  outputs:
+    - name: "brain://recent-context"
+      type: "mcp-resource"
+      description: "The 10 newest memories and the project memories"
+    - name: "vault"
+      type: "files"
+      description: "Markdown files with YAML frontmatter, one per memory"
+  consumedBy: []
+  consumes:
+    - "Azure OpenAI text-embedding-3-small"
+  breakingChangePolicy: "requires-adr"
+
+data:
+  ownsData: true
+  dataContract: "docs/da-brain/data-contract.md"
+  tables:
+    - "interactions"
+    - "memories"
+    - "chunks"
+    - "chunk_fts"
+    - "chunk_vec"
+    - "schema_version"
+  schemaVersion: "1"
+  migrationPath: "docs/da-brain/migrations/"
+
+scope:
+  inScope:
+    - "REQ-002 to REQ-010 of feature 0000007"
+  outOfScope:
+    - "Memory extraction, entity graph, and CLI wrapper (release 2)"
+    - "Cloud hosting (release 3)"
+  deferred:
+    - "Latency target"
+
+risk:
+  level: "medium"
+  items:
+    - "R-001 sqlite-vec extension loading"
+    - "R-002 duplicate writes on replay"
+    - "R-004 Azure OpenAI unreachable"
+
+quality:
+  testCoverage:
+    unit: 0
+    integration: 0
+    e2e: 0
+  techDebt: []
+  quirks: []
+
+pipeline:
+  templateVersion: "1.0.0"
+  featureMode: "greenfield"
+  domainKnowledgePath: "docs/da-brain"
+
+metadata:
+  createdAt: "2026-11-28"
+  updatedAt: "2026-11-28"
+  createdBy: "agent"
+  lastModifiedBy: "agent"
+  skill: "ravintio-plan"
+  tool: "claude-code"
+  model: "primary tier"
