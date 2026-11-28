@@ -114,10 +114,13 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `pending` |
 
----
 - RED: U2 package and test harness (code, 2026-11-28T14:43:30Z)
 - GREEN: U2 package and test harness (code, 2026-11-28T14:43:30Z)
 - Done: U2 package and test harness (code, inline, none, 2026-11-28T14:43:30Z)
+- Departure: U2 ran inline, not through subagents. It sets the interface contracts every later unit builds on, so one author keeps them consistent (2026-11-28T14:43:43Z).
+- Departure: each later code unit runs as one TDD track agent that writes the test, then the code, then refactors. The run skips the improvement loop. Reason: unit size and coherence across shared interfaces (2026-11-28T14:43:43Z).
+- Finding: `mcp` 2.3 renamed FastMCP to `MCPServer`, and `httpx` ships as `httpx2`. Both come from the approved `mcp` dependency (2026-11-28T14:43:43Z).
+- Tests run: REQ-010: tests/test_config.py (2026-11-28T14:43:43Z)
 
 ## Summary (filled at ship, P4)
 
