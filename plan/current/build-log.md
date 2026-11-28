@@ -68,6 +68,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (embedding scope): Q: C everywhere from release 1, or cloud only? / A: C everywhere from release 1. This replaces the local model agreed earlier.
 - P0 exchange (embedding provider): Q: Azure OpenAI or Amazon Bedrock? / A: Azure OpenAI. Release 3 hosts on Azure. New library: `openai`.
 - P0 exchange (embedding auth): Q: `openai` SDK with Entra ID, a key in the environment, a key in the Keychain, or plain HTTPS? / A: `openai` SDK with Entra ID login. New library: `azure-identity`.
+- P0 exchange (az login): Q: How long does `az login` last? / A: Answered. 90-day inactivity limit, renewed on use. No change.
+- Scope Lock (happy path): Claude searches, answers, and logs. The pair is searchable within seconds. [source: draft-accepted]
+- Scope Lock (first-run path): After Azure setup, `az login`, `uv sync`, and config, the first call starts the core and creates the data folder. Without Azure, rows store without vectors and fill in later. [source: draft-accepted]
+- Scope Lock (error path): Writes queue with `202`. Bad input returns a tool error. The next start repairs failed embeddings and vault writes. Hooks never block. [source: draft-accepted]
+- Scope Lock (cross-session continuity): The journal replays at start, each write lands once, and each write is one transaction. [source: draft-accepted]
+- Scope Lock complete. All four scenario paths captured. The human replied "Accept all" to the four labelled drafts.
 
 ---
 
