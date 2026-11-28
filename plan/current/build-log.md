@@ -165,6 +165,13 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Process slip: the U5 agent wrote the journal code before its tests. It restored the stub, confirmed RED, then restored the code (2026-11-28T14:55:50Z).
 - Departure: batch 4 runs U8 then U9, not in parallel. U9 calls the core client that U8 writes in `client.py` (2026-11-28T14:56:28Z).
 - In progress: U8 MCP adapter and client (2026-11-28T14:56:28Z)
+- RED: U8 MCP adapter and client (code, 2026-11-28T15:01:27Z)
+- GREEN: U8 MCP adapter and client (code, 2026-11-28T15:01:27Z)
+- Done: U8 MCP adapter and client (code, primary, high, 2026-11-28T15:01:27Z)
+- Tests run: REQ-002 to REQ-005, REQ-007, REQ-009: tests/test_client.py, tests/test_mcp.py, 28 passed. Whole suite 220 passed, 1 skipped (2026-11-28T15:01:27Z)
+- Quirk: `mcp_server.main` parses `--http` with `argparse`, which the Python library list rates acceptable but not preferred. Two flags do not justify a new library (2026-11-28T15:01:27Z).
+- Known gap: an adapter does not restart a core that dies after start. Its tools then return an unavailable error. Goes to tech-debt.md in U11 (2026-11-28T15:01:27Z).
+- In progress: U9 hook client (2026-11-28T15:01:27Z)
 
 ## Summary (filled at ship, P4)
 
