@@ -1,7 +1,7 @@
 ---
 title: "Feature Brief - da-brain core"
 summary: "Scaffold the prototype repo and build a local MCP second brain for Claude Desktop and Claude Code."
-status: "draft"
+status: "approved"
 version: "0.1.0"
 ---
 # Feature Brief - da-brain core

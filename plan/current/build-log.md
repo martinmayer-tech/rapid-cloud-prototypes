@@ -26,8 +26,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-11-27T03:50:05Z` |
-| End | `pending` |
-| Wall clock | `pending` |
+| End | `2026-11-28T14:34:04Z` |
+| Wall clock | `2084` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator, ravintio-migrator, ravintio-initiative (chart only), claude-api |
 | Agents spawned | `0` |
@@ -77,6 +77,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Run mode: gated (2026-11-28T14:30:55Z)
 - Run mode: autonomous (2026-11-28T14:31:54Z). The human changed it from gated.
 - Run speed: standard (2026-11-28T14:32:08Z)
+- Design confirmed by the human: "Yes confirmed" (2026-11-28T14:34:04Z).
+- Complete: P0 (2026-11-28T14:34:04Z)
 
 ---
 
