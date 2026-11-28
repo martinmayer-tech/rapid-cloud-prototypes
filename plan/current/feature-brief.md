@@ -137,4 +137,14 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 
 ## Acceptance Criteria
 
-- [ ] pending, coached in P0
+- [ ] AC-1: `product.yml` declares `id: "rapid-cloud-prototypes"`, and `ravintio-overrides/instructions/prototype-layout.md` sets `src/{id}/`, `docs/{id}/`, and `docs/{id}/migrations/`.
+- [ ] AC-2: `plan/backlog/index.md` commits with no prose hook breach, once the first prose baseline exists.
+- [ ] AC-3: The first start creates the data folder, `brain.db`, the schema, and `vault/`. A second start changes nothing.
+- [ ] AC-4: `save_memory` stores a row and writes one vault `.md` file with YAML frontmatter that Obsidian can read.
+- [ ] AC-5: `log_interaction` stores the request, the output, a session id, a timestamp, tags, and an embedding.
+- [ ] AC-6: `search_brain` returns ranked results from memories and interactions. Each result cites its type, id, and timestamp. An exact keyword match ranks in the top 3.
+- [ ] AC-7: `brain://recent-context` returns the last 10 memories and the memories with category `project`.
+- [ ] AC-8: A smoke test starts the server over stdio as a subprocess, logs an interaction, and finds it with `search_brain`.
+- [ ] AC-9: Given a sample Claude Code hook payload, the hook script logs one interaction.
+- [ ] AC-10: The tests run with no network access. They use a fake embedder. One optional marked test uses the real model.
+- [ ] AC-11: A GitHub Actions workflow runs the da-brain tests on every PR (checked in CI).
