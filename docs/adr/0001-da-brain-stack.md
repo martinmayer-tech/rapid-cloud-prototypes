@@ -29,7 +29,7 @@ da-brain is a local-first second brain for Claude. It must run on a Mac with no 
 
 | Alternative | Pros | Cons | Why Rejected |
 |-------------|------|------|-------------|
-| TypeScript with the MCP TypeScript SDK | Same MCP support | `sqlite-vec` and local tooling less direct, and the brief allowed either | The design chose Python |
+| TypeScript with the MCP TypeScript SDK | Same MCP support | `sqlite-vec` and local tooling are less direct | The brief allowed either language, and the design chose Python |
 | Neo4j | Full graph queries | A Java server, heavy on a Mac, and costs money to host | One person's brain is small. Graph tables in SQLite cover release 2. |
 | An embedded graph database (Kùzu or similar) | Graph queries with no server | Kùzu's maintainers archived it in 2025. A second store to keep in step. | Risk and complexity outweigh the gain |
 | LanceDB or ChromaDB | Built for vectors | A second store beside SQLite for keyword search | One SQLite file holds both indexes |

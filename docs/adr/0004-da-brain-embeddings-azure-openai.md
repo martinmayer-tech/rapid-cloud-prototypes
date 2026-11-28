@@ -15,7 +15,7 @@ version: "0.1.0"
 
 ## Context
 
-Hybrid search needs an embedding for each chunk of text. Anthropic offers no embeddings API. The human doubted that a local model runs well inside a small cloud container. They chose the cloud's own embedding service (option C) for the Mac and the cloud alike. Release 3 hosts da-brain on Azure. The human chose an Entra ID login over an API key.
+Hybrid search needs an embedding for each chunk of text. Anthropic offers no embeddings API. The human doubted that a local model runs well inside a small cloud container. They chose a cloud embedding service (option C in discovery) for the Mac and the cloud alike. Release 3 hosts da-brain on Azure, so the human chose Azure OpenAI. The human also chose an Entra ID login over an API key.
 
 ## Decision
 

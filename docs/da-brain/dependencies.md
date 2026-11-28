@@ -17,7 +17,7 @@ Versions come from `src/da-brain/pyproject.toml` and `src/da-brain/uv.lock`. The
 
 ## Libraries used through a dependency
 
-The code imports these, and `mcp` installs them. Release 3 may make them direct dependencies.
+The code imports these, and `mcp` installs them.
 
 | Library | Locked | Use |
 |---------|--------|-----|

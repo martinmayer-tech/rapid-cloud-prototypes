@@ -219,6 +219,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P3 cycle 2: check verify by execution. Error: the MCP adapter's stderr held `GET /v1/search?q=British+English`. Root cause: `httpx2` logs each request URL at INFO, and the MCP SDK sends INFO to stderr, which Claude Desktop keeps in its logs. Fix: `client.py` holds `httpx2` and `httpcore2` at WARNING. Result: a new test passes, and the adapter's stderr held 0 lines in a rerun (2026-11-28T15:17:10Z).
 - Rework: REQ-004: client.py log level, so no search text reaches the adapter's stderr (2026-11-28T15:17:10Z)
 - Tests run: REQ-003, REQ-004, REQ-007, REQ-008: tests/test_client.py, tests/test_mcp.py, tests/test_hook.py, 54 passed (2026-11-28T15:17:10Z)
+- Docs edit pass: 1 cycle, 27 files reviewed, about 25 edits. The pass fixed claims that no longer matched the code: test counts, a CI claim, CRUD wording, and data folder ownership. Final prose-check exit 0 (2026-11-28T15:18:09Z).
+- Docs sync: test counts now 254 in `component.yml` and `test-coverage.md`. Quirks 13 and 14 record the transitive `requests` and the logger level (2026-11-28T15:18:09Z).
+- Verification: `plan/current/verification-report.md` written. 21 criteria verified, 3 rest on tests only, 3 not verifiable here: Claude Desktop, CI, and real Azure (2026-11-28T15:18:09Z).
 
 ## Summary (filled at ship, P4)
 

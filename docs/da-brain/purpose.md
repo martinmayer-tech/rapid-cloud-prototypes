@@ -10,7 +10,7 @@ da-brain is a local second brain for Claude. It stores requests, answers, and me
 - Stores each memory with a category and tags.
 - Stores each request and answer pair with a session id and tags.
 - Searches both by keyword and by meaning, and returns a citation for each result.
-- Offers the 10 newest memories and the project memories as the resource `brain://recent-context`.
+- Offers the 10 newest memories and up to 20 project memories as the resource `brain://recent-context`.
 - Mirrors each memory to a Markdown file with YAML frontmatter, so Obsidian can read it.
 - Logs each Claude Code turn through hooks, so capture does not depend on the model.
 
@@ -29,7 +29,7 @@ da-brain is a local second brain for Claude. It stores requests, answers, and me
 | MCP adapter | `da-brain-mcp` | A thin client of the core. Claude Desktop and Claude Code start it over stdio. |
 | Hook client | `da-brain-hook` | A thin client of the core. Claude Code runs it on `UserPromptSubmit` and `Stop`. |
 
-Only the core writes the data folder (ADR-0002). The adapter and the hook client call the core API. An adapter or a hook client starts the core when none runs.
+Only the core writes `brain.db`, `journal/`, and `vault/` (ADR-0002). The adapter and the hook client call the core API, and either one starts the core when none runs.
 
 ## What it does not do
 

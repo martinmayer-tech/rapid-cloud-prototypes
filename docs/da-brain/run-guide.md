@@ -3,7 +3,7 @@
 **Component:** da-brain
 **Feature:** 0000007-da-brain-core
 
-This guide takes you from a clean Mac to a brain that stores a memory. Each step names the command to run.
+This guide takes you from a clean Mac to a brain that stores a memory. Each step gives the command to run or the file to edit.
 
 > **Privacy warning.** The brain holds personal text in `~/.da-brain/`. Do not sync `~/.da-brain/vault/` to iCloud Drive or Obsidian Sync. A sync sends your memories off the Mac. The data folder sits outside iCloud Drive by default, so leave it there.
 
@@ -13,9 +13,10 @@ This guide takes you from a clean Mac to a brain that stores a memory. Each step
 - `uv`. Install it from the [uv documentation](https://docs.astral.sh/uv/).
 - The Azure CLI (`az`). Install it from the [Azure CLI documentation](https://learn.microsoft.com/cli/azure/).
 - An Azure subscription that allows Azure OpenAI.
+- `git`, to clone the repository in step 5.
 - Claude Desktop, Claude Code, or both.
 
-Find the absolute path of `uv`. Claude Desktop starts commands without your shell `PATH`, so you need it in step 7.
+Claude Desktop starts commands without your shell `PATH`. Find the absolute path of `uv` now, because step 7 needs it.
 
 ```bash
 which uv
@@ -46,7 +47,7 @@ az cognitiveservices account deployment create \
   --model-format OpenAI --sku-name Standard --sku-capacity 10
 ```
 
-Note the deployment name. You set it as `DA_BRAIN_AZURE_DEPLOYMENT` in step 6. Read the endpoint with this command.
+The deployment name becomes `DA_BRAIN_AZURE_DEPLOYMENT` in step 6. Read the endpoint, which becomes `DA_BRAIN_AZURE_ENDPOINT`, with this command.
 
 ```bash
 az cognitiveservices account show \
@@ -98,7 +99,7 @@ The core inherits these from whichever process starts it first. Claude Code and 
 5. Replace the endpoint and deployment placeholders with your values.
 6. Quit Claude Desktop with Cmd+Q and open it again.
 
-The three tools `save_memory`, `log_interaction`, and `search_brain` now appear in a chat.
+The tools `save_memory`, `log_interaction`, and `search_brain` now appear in a chat.
 
 ## 8. Connect Claude Code
 
@@ -153,18 +154,18 @@ ls ~/.da-brain/vault/memories/preference/
 
 5. Ask Claude to search da-brain for "short answers". The memory comes back with its date and category.
 
-The count is at least 1 and a `.md` file exists. If a step fails, read the next section.
+The count is at least 1 and a `.md` file exists. If a step fails, see "Troubleshooting" after the test steps.
 
 ## Run the tests
 
-The suite runs offline, with a fake embedder. It takes under a minute.
+The suite runs offline with a fake embedder and takes under a minute.
 
 ```bash
 cd rapid-cloud-prototypes/src/da-brain
 uv run pytest -q
 ```
 
-One test calls the real Azure service. It skips unless you set `DA_BRAIN_AZURE_ENDPOINT`. To run it, export both Azure variables, run `az login`, and use `uv run pytest -m azure`.
+One test calls the real Azure service. It skips unless you set `DA_BRAIN_AZURE_ENDPOINT`. To run it, export both Azure variables, run `az login`, then run `uv run pytest -m azure`.
 
 ## Troubleshooting
 
@@ -175,7 +176,7 @@ One test calls the real Azure service. It skips unless you set `DA_BRAIN_AZURE_E
 | Search returns `"vector": false`, or only keyword matches | The login expired, the role is missing, or the Azure variables are not set. A sign-in failure logs `event=azure_sign_in_failed` in `core.log`. Run `az login`, check steps 4 and 6, and restart the core. Rows keep storing, and the writer fills the vectors within 10 minutes of a good sign-in. |
 | No row appears after a save | Read `~/.da-brain/core.log`. The lines name events such as `stored`, `embedding_failed`, and `store_failed`. They hold no request text. |
 | A stale `core.sock` after a crash | The next client starts a new core, which removes the old socket. If it still fails, delete `~/.da-brain/core.sock` and retry. |
-| A core process exits with code 3 | Another core already runs for this data folder. This is normal when two clients start together. The adapter does not show it. Run `uv run da-brain-core` by hand to read the message. |
+| A core process exits with code 3 | Another core already runs for this data folder. This is normal when two clients start together. The adapter does not show it. To read the message, run `uv run da-brain-core` by hand from `src/da-brain`. |
 | A core process exits with code 2 | `DA_BRAIN_EMBEDDER` holds a value other than `azure` or `fake`. Unset it. |
 | You changed an Azure setting | Stop the core with `pkill -f da_brain.core`. The next client starts it with the new settings. |
 

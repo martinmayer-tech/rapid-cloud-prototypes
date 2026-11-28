@@ -48,7 +48,7 @@ ADR-0002 makes the core service the only writer. Embedding is slow because it ca
 
 **Negative:**
 - A write is searchable only after the writer stores it, normally within seconds.
-- Unix sockets do not exist on Windows. Windows is out of scope.
+- The core needs Unix sockets and `fcntl`, so Windows is out of scope.
 
 **Risks:**
 - R-002: a crash between commit and journal delete. The unique index makes the replay safe.

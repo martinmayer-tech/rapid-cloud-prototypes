@@ -27,6 +27,6 @@ Never put a password, an API key, a token, or any other secret in the brain. If 
 
 ## Notes
 
-- The resource `brain://recent-context` holds the 10 newest memories and the project memories. Attach it to a chat to start with that context.
+- The resource `brain://recent-context` holds the 10 newest memories and up to 20 project memories. Attach it to a chat to start with that context.
 - Claude can skip a tool call. If a chat matters, ask Claude to log it.
 - Claude Code does not need this text. It uses the hooks and `src/da-brain/CLAUDE.md`.

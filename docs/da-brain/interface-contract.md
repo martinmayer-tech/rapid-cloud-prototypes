@@ -80,7 +80,7 @@ Each line reads `- {date} [{category}] {content}`. An empty brain returns "The b
 
 ## Core API
 
-The core serves HTTP on the Unix socket `core.sock` in the data folder. The core ignores the host name. No TCP port opens.
+The core serves HTTP on the Unix socket `core.sock` in the data folder. Clients send the host name `localhost`, and the core ignores it. No TCP port opens.
 
 | Method | Path | Success | Purpose |
 |--------|------|---------|---------|

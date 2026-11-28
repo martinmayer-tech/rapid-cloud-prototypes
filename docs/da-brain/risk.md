@@ -10,8 +10,8 @@ The full register is `plan/current/risk-register.md`. This table records how eac
 |----|------|--------------------|
 | R-001 | `sqlite-vec` fails to load | The core falls back to the table `chunk_vec_py` and computes cosine distance in Python. Tests cover the fallback. The fallback scans every vector, so it slows as the brain grows. |
 | R-002 | A replay stores a write twice | A unique index on `request_id`. The writer skips a stored id and removes its journal file. The durability test queues 1,000 writes, sends `SIGKILL`, and counts 1,000 rows. |
-| R-003 | The release overruns its budget | Streamable HTTP shipped. The optional `launchd` file did not. |
-| R-004 | Azure OpenAI is unreachable or the login expired | Rows store without vectors. Keyword search works. The repair thread fills vectors at start and every 10 minutes. The core log then warns with `event=azure_sign_in_failed`, and the hint names `az login`. |
+| R-003 | The release overruns its budget | The release shipped streamable HTTP and dropped the optional `launchd` file. |
+| R-004 | Azure OpenAI is unreachable or the login expired | Rows store without vectors. Keyword search works. The repair thread fills vectors at start and every 10 minutes. After a sign-in failure, the core log warns with `event=azure_sign_in_failed`, and the hint names `az login`. |
 | R-005 | Another local user reads the brain | The data folder is `0700`, the socket is `0600`, and no TCP port opens. Tests check the modes and the listeners. |
 | R-006 | Personal text reaches git, logs, or a third party | Logs hold event names, ids, and counts. A test writes a sentinel and searches the log. `.gitignore` excludes the data files. |
 | R-007 | Vault files sync off the Mac | The run guide warns about iCloud and Obsidian Sync. The default folder sits outside iCloud Drive. |

@@ -13,7 +13,7 @@ da-brain is a second brain for Claude. It stores requests, answers, and memories
 
 - Release 1 (feature 0000007) builds every element without a release tag.
 - Elements tagged "release 2" or "release 3" are later releases, shown for context only.
-- Release 1 calls one paid service: Azure OpenAI embeddings. Release 2 decides how memories get captured. See "Memory capture options" below.
+- Release 1 calls one paid service: Azure OpenAI embeddings. Release 2 decides how memories get captured. See "Memory capture options" below for the two candidates.
 
 ## Level 1: System context
 
@@ -54,7 +54,7 @@ C4Container
   System_Boundary(b, "da-brain") {
     Container(mcp, "MCP adapter", "Python, mcp SDK (MCPServer), da-brain-mcp", "One process for each Claude client. Exposes 3 tools and 1 resource. Starts the core if none runs.")
     Container(hook, "Hook client", "Python script, da-brain-hook", "Called by Claude Code UserPromptSubmit and Stop hooks. Logs each turn and always exits 0.")
-    Container(core, "Core service", "Python, Starlette, uvicorn, da-brain-core", "The only owner of the data. CRUD API, write queue, single writer.")
+    Container(core, "Core service", "Python, Starlette, uvicorn, da-brain-core", "The only owner of the data. Core API, write queue, writer.")
     ContainerDb(db, "brain.db", "SQLite, WAL, FTS5, sqlite-vec", "Interactions, memories, keyword and vector indexes")
     ContainerDb(journal, "Write journal", "Files in ~/.da-brain/", "Queued writes not yet stored")
     ContainerDb(vault, "Vault", "Markdown with YAML frontmatter", "One file for each memory")
@@ -63,7 +63,7 @@ C4Container
   Rel(desktop, mcp, "Starts and calls", "stdio")
   Rel(code, mcp, "Starts and calls", "stdio")
   Rel(code, hook, "Runs on each turn")
-  Rel(mcp, core, "CRUD calls", "HTTP over a Unix socket")
+  Rel(mcp, core, "Core API calls", "HTTP over a Unix socket")
   Rel(hook, core, "Log calls", "HTTP over a Unix socket")
   Rel(core, journal, "Appends, then replays")
   Rel(core, db, "Reads and writes")
@@ -81,9 +81,9 @@ C4Component
   Container_Ext(hook, "Hook client")
 
   Container_Boundary(core, "Core service") {
-    Component(api, "CRUD API", "Starlette routes", "Validates input. Reads go to search. Writes go to the queue and return 202 with a queue id.")
+    Component(api, "Core API", "Starlette routes", "Validates input. Reads go to search. Writes go to the queue and return 202 with a queue id.")
     Component(queue, "Write queue", "Journal and in-memory queue", "Journals each write before it acknowledges, and replays at start")
-    Component(writer, "Single writer", "Thread", "Embeds, stores in one transaction, writes the vault, then clears the journal entry")
+    Component(writer, "Writer", "Single thread", "Embeds, stores in one transaction, writes the vault, then clears the journal entry")
     Component(embed, "Embedder", "Embedder interface, openai SDK", "Calls Azure OpenAI. Chunks long text. Stores the model name. A fake backend serves the tests.")
     Component(search, "Hybrid search", "FTS5, sqlite-vec, rank fusion", "Merges keyword and vector ranks and adds citations")
     Component(store, "Storage interface", "sqlite3", "Schema, migrations, all SQL")
@@ -115,9 +115,9 @@ C4Component
 sequenceDiagram
   participant C as Claude client
   participant M as MCP adapter
-  participant A as CRUD API
+  participant A as Core API
   participant J as Journal
-  participant W as Single writer
+  participant W as Writer
   participant D as brain.db
   C->>M: log_interaction(request, output, tags)
   M->>A: POST /v1/interactions
@@ -144,7 +144,7 @@ A memory is a short fact, preference, project, or decision taken from a conversa
 
 ### Option A: without the Haiku extractor
 
-Claude, already in the conversation, decides what to remember and calls `save_memory`. Instructions in `CLAUDE.md` and in chat project instructions steer it.
+Claude, already in the conversation, decides what to remember and calls `save_memory`. The `CLAUDE.md` file and the chat project instructions steer it.
 
 ```mermaid
 C4Container
@@ -155,13 +155,13 @@ C4Container
 
   System_Boundary(b, "da-brain") {
     Container(mcp, "MCP adapter", "Python, mcp SDK")
-    Container(core, "Core service", "Python", "CRUD API, queue, single writer")
+    Container(core, "Core service", "Python", "Core API, queue, writer")
     ContainerDb(db, "brain.db", "SQLite", "Interactions and memories")
   }
 
   Rel(human, claude, "Talks to")
   Rel(claude, mcp, "1. log_interaction, 2. save_memory when it spots a fact", "MCP")
-  Rel(mcp, core, "CRUD calls", "Unix socket")
+  Rel(mcp, core, "Core API calls", "Unix socket")
   Rel(core, db, "Stores")
 ```
 
@@ -179,14 +179,14 @@ C4Container
 
   System_Boundary(b, "da-brain") {
     Container(mcp, "MCP adapter", "Python, mcp SDK")
-    Container(core, "Core service", "Python", "CRUD API, queue, single writer")
+    Container(core, "Core service", "Python", "Core API, queue, writer")
     Container(ext, "Extractor", "Python, anthropic SDK, thread", "Sends each interaction to Haiku. Drops memories too close to stored ones.")
     ContainerDb(db, "brain.db", "SQLite", "Interactions and memories")
   }
 
   Rel(human, claude, "Talks to")
   Rel(claude, mcp, "log_interaction", "MCP")
-  Rel(mcp, core, "CRUD calls", "Unix socket")
+  Rel(mcp, core, "Core API calls", "Unix socket")
   Rel(core, db, "Stores the interaction")
   Rel(core, ext, "Hands over each new interaction")
   Rel(ext, api, "Extract memories", "HTTPS")

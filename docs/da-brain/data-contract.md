@@ -82,7 +82,7 @@ External-content FTS5 index over `chunks.text`, with `content_rowid = id`. Trigg
 
 ### chunk_vec_py (fallback only)
 
-The core creates this table in place of `chunk_vec` only when the `sqlite-vec` extension fails to load (risk R-001). It holds `chunk_id INTEGER PRIMARY KEY` and `embedding BLOB`, and search computes cosine similarity in Python.
+The core creates this table in place of `chunk_vec` only when the `sqlite-vec` extension fails to load (risk R-001). It holds `chunk_id INTEGER PRIMARY KEY` and `embedding BLOB`, and search computes cosine distance in Python.
 
 ### schema_version
 

@@ -44,7 +44,7 @@ The repo holds many rapid prototypes. The pack's default puts component docs in 
 - All prototype docs sit in one tree.
 
 **Negative:**
-- The CLAUDE.md Hard Limit 3 text names `src/{component-id}/docs/migrations/`. The repo instruction overrides it.
+- Hard Limit 3 in the root `CLAUDE.md` names `src/{component-id}/docs/migrations/`. The repo layout instruction overrides it.
 
 **Risks:**
 - A pack script may expect the default path. A run that finds one follows the repo instruction and files a backlog entry.

@@ -35,5 +35,5 @@ Never put a password, an API key, a token, or any credential in the brain. Do no
 ## Working in this folder
 
 - The code lives in `da_brain/` and the tests in `tests/`. Run the tests with `uv run pytest -q`.
-- Only the core service writes the data folder. Never edit `~/.da-brain/` by hand while the core runs.
+- Only the core service writes `brain.db`, `journal/`, and `vault/`. If the core runs, never edit `~/.da-brain/` by hand.
 - Docs live in `docs/da-brain/` at the repository root, not in this folder.
