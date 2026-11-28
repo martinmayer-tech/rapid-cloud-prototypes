@@ -163,6 +163,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: whole suite 192 passed, 1 skipped (2026-11-28T14:55:50Z)
 - Deviation: the core runs startup repair in a background thread, so a slow embedder never delays the socket. The API returns 500 when the journal write fails. The OpenAPI spec and REQ-009 now say so (2026-11-28T14:55:50Z).
 - Process slip: the U5 agent wrote the journal code before its tests. It restored the stub, confirmed RED, then restored the code (2026-11-28T14:55:50Z).
+- Departure: batch 4 runs U8 then U9, not in parallel. U9 calls the core client that U8 writes in `client.py` (2026-11-28T14:56:28Z).
+- In progress: U8 MCP adapter and client (2026-11-28T14:56:28Z)
 
 ## Summary (filled at ship, P4)
 
