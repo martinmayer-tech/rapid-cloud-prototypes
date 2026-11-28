@@ -42,6 +42,8 @@ paths:
                 $ref: "#/components/schemas/Accepted"
         "422":
           $ref: "#/components/responses/Invalid"
+        "500":
+          $ref: "#/components/responses/JournalFailed"
   /v1/interactions:
     post:
       operationId: createInteraction
@@ -61,6 +63,8 @@ paths:
                 $ref: "#/components/schemas/Accepted"
         "422":
           $ref: "#/components/responses/Invalid"
+        "500":
+          $ref: "#/components/responses/JournalFailed"
   /v1/queue/{request_id}:
     get:
       operationId: getQueueStatus
@@ -127,6 +131,12 @@ paths:
                 $ref: "#/components/schemas/RecentContext"
 components:
   responses:
+    JournalFailed:
+      description: The core could not write the journal file, for example because the disk is full. Nothing was queued.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
     Invalid:
       description: The input failed validation. Nothing was journaled.
       content:

@@ -156,6 +156,13 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U6 search and recent context (code, 2026-11-28T14:50:34Z)
 - Done: U6 search and recent context (code, primary, high, 2026-11-28T14:50:34Z)
 - Tests run: REQ-004, REQ-005: tests/test_search.py, 28 passed (2026-11-28T14:50:34Z)
+- RED: U5 core service, journal, writer, and lifecycle (code, 2026-11-28T14:55:50Z)
+- GREEN: U5 core service, journal, writer, and lifecycle (code, 2026-11-28T14:55:50Z)
+- Done: U5 core service, journal, writer, and lifecycle (code, primary, high, 2026-11-28T14:55:50Z)
+- Tests run: REQ-002, REQ-003, REQ-009: tests/test_core.py, tests/test_durability.py, 49 passed. Durability test with 1,000 writes and SIGKILL: 5 to 6 seconds (2026-11-28T14:55:50Z)
+- Tests run: whole suite 192 passed, 1 skipped (2026-11-28T14:55:50Z)
+- Deviation: the core runs startup repair in a background thread, so a slow embedder never delays the socket. The API returns 500 when the journal write fails. The OpenAPI spec and REQ-009 now say so (2026-11-28T14:55:50Z).
+- Process slip: the U5 agent wrote the journal code before its tests. It restored the stub, confirmed RED, then restored the code (2026-11-28T14:55:50Z).
 
 ## Summary (filled at ship, P4)
 

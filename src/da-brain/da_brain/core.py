@@ -15,16 +15,266 @@ Contract for U5:
   stderr if another core holds it), migrate, start the writer (which replays
   and repairs), then serve on the socket and set it to mode 0600. Stop cleanly
   on SIGTERM. Log to ``core.log`` (5 MB, 3 files), never request or output text.
+
+Run it with ``python -m da_brain.core``.
 """
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
+import logging
+import logging.handlers
+import os
+import signal
+import sys
+import threading
+import time
+import uuid
+from datetime import UTC, datetime
+from typing import Any
+
+import uvicorn
+from pydantic import BaseModel, ValidationError
+from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+from starlette.routing import Route
+
+from da_brain import search
+from da_brain.config import Settings
+from da_brain.embedder import make_embedder
+from da_brain.journal import Journal
+from da_brain.models import InteractionCreate, MemoryCreate
+from da_brain.storage import Storage
+from da_brain.vault import Vault
+from da_brain.writer import Writer
+
 EXIT_ALREADY_RUNNING = 3
+EXIT_BAD_CONFIG = 2
+
+LOG_BYTES = 5 * 1024 * 1024
+LOG_BACKUPS = 3
+MAX_QUERY_CHARS = 2000
+DEFAULT_LIMIT = 10
+MAX_LIMIT = 50
+
+log = logging.getLogger("da_brain.core")
 
 
-def create_app(settings, storage, embedder, journal, writer):  # noqa: ANN001, ANN201
-    raise NotImplementedError
+# --- helpers ---------------------------------------------------------------------
+
+
+def _now() -> str:
+    """The current time in UTC, ISO-8601, with a trailing Z."""
+    return datetime.now(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+
+def _invalid(message: str, field: str | None) -> JSONResponse:
+    return JSONResponse({"error": message, "field": field}, status_code=422)
+
+
+def _first_error(model: type[BaseModel], exc: ValidationError) -> tuple[str, str | None]:
+    """Return ``(message, field)`` for the first error. Never echo the submitted values.
+
+    The field is a known model field. An unknown key in the body gives a null
+    field, so submitted text never returns in the response.
+    """
+    error = exc.errors()[0]
+    location = error["loc"][0] if error["loc"] else None
+    field = str(location) if location is not None and str(location) in model.model_fields else None
+    if field is None:
+        return "The body holds a field the API does not accept.", None
+    if error["type"] == "missing":
+        return f"{field} is required.", field
+    return f"{field} is not valid.", field
+
+
+# --- app ---------------------------------------------------------------------------
+
+
+def create_app(settings, storage, embedder, journal, writer):
+    """Build the Starlette app. The caller owns the writer and its lifecycle."""
+
+    async def accept(request: Request, model: type[BaseModel], kind: str, size_field: str) -> JSONResponse:
+        try:
+            data = await request.json()
+        except (ValueError, UnicodeDecodeError):
+            return _invalid("The body is not valid JSON.", None)
+        if not isinstance(data, dict):
+            return _invalid("The body must be a JSON object.", None)
+        try:
+            parsed = model.model_validate(data)
+        except ValidationError as exc:
+            message, field = _first_error(model, exc)
+            log.info("event=rejected kind=%s field=%s", kind, field)
+            return _invalid(message, field)
+        request_id = str(uuid.uuid4())
+        payload = parsed.model_dump()
+        try:
+            entry = await run_in_threadpool(journal.append, request_id, kind, _now(), payload)
+        except OSError as exc:
+            log.error("event=journal_failed kind=%s error=%s", kind, type(exc).__name__)
+            return JSONResponse({"error": "The write could not be journaled.", "field": None}, status_code=500)
+        writer.submit(entry)
+        log.info("event=accepted request_id=%s kind=%s chars=%d", request_id, kind, len(payload[size_field]))
+        return JSONResponse({"request_id": request_id, "status": "queued"}, status_code=202)
+
+    async def create_memory(request: Request) -> JSONResponse:
+        return await accept(request, MemoryCreate, "memory", "content")
+
+    async def create_interaction(request: Request) -> JSONResponse:
+        return await accept(request, InteractionCreate, "interaction", "request")
+
+    def health(request: Request) -> JSONResponse:
+        return JSONResponse({
+            "status": "ok",
+            "schema_version": storage.schema_version(),
+            "pending_writes": journal.count(),
+        })
+
+    def queue_status(request: Request) -> JSONResponse:
+        raw = request.path_params["request_id"]
+        try:
+            request_id = str(uuid.UUID(raw))
+            status = writer.status(request_id)
+        except (ValueError, KeyError):
+            return JSONResponse({"error": "No write has this id.", "field": None}, status_code=404)
+        body: dict[str, Any] = {"request_id": request_id, "status": status}
+        if status == "stored":
+            found = storage.find_by_request(request_id)
+            body["row_id"] = found[1] if found else None
+        return JSONResponse(body)
+
+    def run_search(request: Request) -> JSONResponse:
+        query = request.query_params.get("q", "")
+        if not query or len(query) > MAX_QUERY_CHARS:
+            return _invalid("q must hold 1 to 2000 characters.", "q")
+        raw_limit = request.query_params.get("limit")
+        limit = DEFAULT_LIMIT
+        if raw_limit is not None:
+            try:
+                limit = int(raw_limit)
+            except ValueError:
+                return _invalid("limit must be a whole number.", "limit")
+            if not 1 <= limit <= MAX_LIMIT:
+                return _invalid("limit must be between 1 and 50.", "limit")
+        return JSONResponse(search.hybrid_search(storage, embedder, query, limit))
+
+    def recent_context(request: Request) -> JSONResponse:
+        return JSONResponse(search.recent_context(storage))
+
+    app = Starlette(routes=[
+        Route("/v1/health", health, methods=["GET"]),
+        Route("/v1/memories", create_memory, methods=["POST"]),
+        Route("/v1/interactions", create_interaction, methods=["POST"]),
+        Route("/v1/queue/{request_id}", queue_status, methods=["GET"]),
+        Route("/v1/search", run_search, methods=["GET"]),
+        Route("/v1/recent-context", recent_context, methods=["GET"]),
+    ])
+    app.state.settings = settings
+    return app
+
+
+# --- process -----------------------------------------------------------------------
+
+
+class _SafeFormatter(logging.Formatter):
+    """Log the type of an exception, never its message or traceback text."""
+
+    converter = time.gmtime
+
+    def formatException(self, ei) -> str:
+        return f"exception={ei[0].__name__}" if ei and ei[0] else ""
+
+
+def configure_logging(settings: Settings) -> None:
+    handler = logging.handlers.RotatingFileHandler(
+        settings.log_path, maxBytes=LOG_BYTES, backupCount=LOG_BACKUPS, encoding="utf-8")
+    handler.setFormatter(_SafeFormatter(
+        "%(asctime)sZ %(levelname)s %(name)s %(message)s", "%Y-%m-%dT%H:%M:%S"))
+    for name in ("da_brain", "uvicorn"):
+        logger = logging.getLogger(name)
+        logger.setLevel(logging.INFO)
+        logger.addHandler(handler)
+        logger.propagate = False
+
+
+def _take_lock(settings: Settings):
+    """Hold ``core.lock`` for the life of the process. Exit 3 if another core holds it."""
+    handle = open(settings.lock_path, "a+")  # noqa: SIM115 - kept open for the process lifetime
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print(f"The da-brain core is already running for {settings.home}.", file=sys.stderr)
+        sys.exit(EXIT_ALREADY_RUNNING)
+    return handle
+
+
+class _Server(uvicorn.Server):
+    """A uvicorn server that sets the socket to 0600 and stops cleanly on SIGTERM."""
+
+    def __init__(self, config: uvicorn.Config, socket_path: os.PathLike[str]) -> None:
+        super().__init__(config)
+        self._socket_path = socket_path
+
+    async def startup(self, sockets=None) -> None:
+        await super().startup(sockets)
+        # uvicorn sets a new Unix socket to 0666. The data folder is 0700, and
+        # this closes the socket to everyone but the owner as well.
+        with contextlib.suppress(FileNotFoundError):
+            os.chmod(self._socket_path, 0o600)
+
+    @contextlib.contextmanager
+    def capture_signals(self):
+        """Stop on SIGTERM or SIGINT, then return. uvicorn would raise the signal again."""
+        if threading.current_thread() is not threading.main_thread():
+            yield
+            return
+        previous = {sig: signal.signal(sig, self.handle_exit) for sig in (signal.SIGINT, signal.SIGTERM)}
+        try:
+            yield
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
 
 
 def main() -> None:
-    raise NotImplementedError
+    settings = Settings.from_env()
+    os.umask(0o077)
+    settings.ensure_home()
+    for directory in (settings.journal_dir, settings.vault_dir, settings.pending_dir):
+        directory.mkdir(mode=0o700, exist_ok=True)
+    lock = _take_lock(settings)
+    configure_logging(settings)
+    try:
+        embedder = make_embedder(settings)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(EXIT_BAD_CONFIG)
+
+    settings.socket_path.unlink(missing_ok=True)
+    storage = Storage(settings.db_path, settings.dimensions)
+    schema_version = storage.migrate()
+    journal = Journal(settings.journal_dir)
+    writer = Writer(storage, embedder, journal, Vault(settings.vault_dir))
+    app = create_app(settings, storage, embedder, journal, writer)
+    config = uvicorn.Config(app, uds=str(settings.socket_path), log_config=None,
+                            access_log=False, lifespan="off")
+    server = _Server(config, settings.socket_path)
+    log.info("event=core_start pid=%d schema_version=%d embedder=%s",
+             os.getpid(), schema_version, settings.embedder)
+    writer.start()
+    try:
+        server.run()
+    finally:
+        writer.stop()
+        storage.close()
+        settings.socket_path.unlink(missing_ok=True)
+        log.info("event=core_stop pid=%d", os.getpid())
+        lock.close()
+
+
+if __name__ == "__main__":
+    main()

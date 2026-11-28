@@ -95,7 +95,7 @@ The core creates this table in place of `chunk_vec` only when the `sqlite-vec` e
 
 | Path | Content |
 |------|---------|
-| `journal/{request_id}.json` | One accepted write that the writer has not stored yet |
+| `journal/{time_ns}-{request_id}.json` | One accepted write that the writer has not stored yet. The 20-digit zero-padded `time_ns` prefix makes file-name order equal arrival order. A write the writer cannot store moves to `journal/failed/`. |
 | `vault/memories/{category}/{date}-{id}.md` | One memory as Markdown with YAML frontmatter |
 | `pending/{session_id}.json` | The hook client's last prompt for a session. Owned by the hook client. |
 
