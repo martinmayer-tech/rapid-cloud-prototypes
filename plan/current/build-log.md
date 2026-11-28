@@ -139,6 +139,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U4 embedder and chunker (code, primary, high, 2026-11-28T14:47:35Z)
 - Tests run: REQ-004, REQ-010: tests/test_embedder.py, 29 passed, 1 skipped (2026-11-28T14:47:35Z)
 - Decision: Azure `api_version` set to 2024-10-21, because the SDK needs one even with Entra ID (2026-11-28T14:47:35Z).
+- RED: U3 storage and schema (code, 2026-11-28T14:47:46Z)
+- GREEN: U3 storage and schema (code, 2026-11-28T14:47:46Z)
+- Done: U3 storage and schema (code, primary, high, 2026-11-28T14:47:46Z)
+- Tests run: REQ-004, REQ-009: tests/test_storage.py, 56 passed. Whole suite 94 passed, 1 skipped (2026-11-28T14:47:46Z)
+- Deviation: Storage adds `close()` and shares one locked connection across methods. The data contract now names the `chunk_vec_py` fallback table (2026-11-28T14:47:46Z).
 
 ## Summary (filled at ship, P4)
 

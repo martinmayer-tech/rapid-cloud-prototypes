@@ -80,6 +80,10 @@ External-content FTS5 index over `chunks.text`, with `content_rowid = id`. Trigg
 | rowid | INTEGER | equals `chunks.id` |
 | embedding | float[1536] | one row once a chunk has an embedding |
 
+### chunk_vec_py (fallback only)
+
+The core creates this table in place of `chunk_vec` only when the `sqlite-vec` extension fails to load (risk R-001). It holds `chunk_id INTEGER PRIMARY KEY` and `embedding BLOB`, and search computes cosine similarity in Python.
+
 ### schema_version
 
 | Column | Type | Nullable | Default | Constraints |
@@ -100,7 +104,8 @@ External-content FTS5 index over `chunks.text`, with `content_rowid = id`. Trigg
 - Only the core service writes `brain.db`, `journal/`, and `vault/` (ADR-0002).
 - Each `request_id` appears in at most one row across `interactions` and `memories`.
 - A journal file exists only for a `request_id` with no stored row, apart from the moment between commit and delete.
-- Every chunk with a non-null `model` has exactly one `chunk_vec` row.
+- Every chunk with a non-null `model` has exactly one `chunk_vec` row, or one `chunk_vec_py` row in fallback mode.
+- `memories.updated_at` equals `created_at` until a later release adds updates.
 - Every memory has a vault file, after startup repair.
 
 ## Deviation from the brief
