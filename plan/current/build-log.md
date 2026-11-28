@@ -53,6 +53,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (acceptance criteria): Q: Do the 11 criteria AC-1 to AC-11 hold? / A: Agree to all 11.
 - Resume: strict-mode banner at 10:57 local. Resume detection found P0 in progress. Ack rewritten with this session id.
 - P0 exchange (latency): Q: p95 under 300 ms for search and under 150 ms for writes? / A: No latency target. Recorded as deferred.
+- P0 exchange (error paths): Q: Error and recovery defaults, AC-12? / A: Asked for a queue instead of a busy-timeout error.
+- P0 exchange (write queue): Q: On-disk spool? / A: Proposed a core API layer with a built-in queue.
+- P0 exchange (core API): Q: Core API service owns the data, with a journaled write queue, AC-12 to AC-15? / A: Yes agreed.
 
 ---
 

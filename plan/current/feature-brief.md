@@ -65,7 +65,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 |---------|----------|
 | Language | Python 3.12 or later |
 | Runtime | CPython, managed by `uv` |
-| Framework | Official `mcp` SDK (FastMCP) |
+| Framework | Official `mcp` SDK (FastMCP). Starlette and uvicorn for the core API, from the `mcp` dependency tree. |
 | Frontend | none |
 | Database | SQLite with FTS5 and `sqlite-vec` |
 | ORM | none, plain `sqlite3` |
@@ -129,11 +129,17 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 
 **Error / sad path:**
 
-> pending
+> - Bad tool input returns an MCP tool error and stores nothing.
+> - A failed embedding stores the row with no embedding. Keyword search still finds it, and the next start fills the embedding.
+> - A failed vault write keeps the row. The database is the source of truth, and the next start writes missing vault files.
+> - A failed hook logs to stderr and exits 0, so it never blocks a Claude Code turn.
 
 **Cross-session continuity:**
 
-> pending
+> - One core service owns `brain.db`. MCP adapters and hooks call its CRUD API over a Unix socket.
+> - The API journals each write, queues it, and returns `202` with a queue id. One writer thread embeds and stores each item.
+> - At start, the writer replays uncommitted journal entries. A request id makes each replay store one row.
+> - Each write runs in one SQLite transaction with write-ahead logging, so a crash leaves a row whole or absent.
 
 ## Acceptance Criteria
 
@@ -148,3 +154,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 - [ ] AC-9: Given a sample Claude Code hook payload, the hook script logs one interaction.
 - [ ] AC-10: The tests run with no network access. They use a fake embedder. One optional marked test uses the real model.
 - [ ] AC-11: A GitHub Actions workflow runs the da-brain tests on every PR (checked in CI).
+- [ ] AC-12: After a failed embedding or a failed vault write, the next start fills the embedding and writes the vault file.
+- [ ] AC-13: With the writer busy, a write returns `202` and a queue id, then becomes searchable.
+- [ ] AC-14: A queued write survives a stop and restart of the core service.
+- [ ] AC-15: An MCP adapter starts the core service when none runs, and a second core refuses to start.
