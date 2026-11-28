@@ -68,7 +68,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 | Framework | Official `mcp` SDK (FastMCP). Starlette and uvicorn for the core API, from the `mcp` dependency tree. |
 | Frontend | none |
 | Database | SQLite with FTS5 and `sqlite-vec` |
-| Embeddings | `Embedder` interface. Backend: Azure OpenAI `text-embedding-3-small` (option C), through the official `openai` Python SDK. Endpoint, deployment, and key come from the environment. Long texts split into overlapping chunks. Each vector stores its model name. Tests use a fake embedder. |
+| Embeddings | `Embedder` interface. Backend: Azure OpenAI `text-embedding-3-small` (option C), through the official `openai` Python SDK. Auth uses Entra ID through `azure-identity`, from the human's `az login` on the Mac. No API key. Endpoint and deployment name come from the environment. Long texts split into overlapping chunks. Each vector stores its model name. Tests use a fake embedder. |
 | ORM | none, plain `sqlite3` |
 | Testing | `pytest` |
 | IaC | none in this release |
@@ -117,7 +117,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 
 ### Assumptions
 - One person uses one brain.
-- The human has an Azure subscription with access to Azure OpenAI and a `text-embedding-3-small` deployment.
+- The human has an Azure subscription with access to Azure OpenAI and a `text-embedding-3-small` deployment. The human's Entra ID account holds the role that allows calls to it.
 - The human runs the Claude Desktop check on a Mac after the release.
 
 ## Scenario Paths
