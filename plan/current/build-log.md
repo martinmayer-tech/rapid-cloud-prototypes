@@ -134,6 +134,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U10 CI workflow (config, 2026-11-28T14:46:01Z)
 - Done: U10 CI workflow (config, primary, medium, 2026-11-28T14:46:01Z)
 - Tests run: REQ-010: actionlint and zizmor on `.github/workflows/da-brain.yml`, clean. Zizmor findings in `ravintio.yml` predate this run and match baseline suite `test-0000394` (2026-11-28T14:46:01Z).
+- RED: U4 embedder and chunker (code, 2026-11-28T14:47:35Z)
+- GREEN: U4 embedder and chunker (code, 2026-11-28T14:47:35Z)
+- Done: U4 embedder and chunker (code, primary, high, 2026-11-28T14:47:35Z)
+- Tests run: REQ-004, REQ-010: tests/test_embedder.py, 29 passed, 1 skipped (2026-11-28T14:47:35Z)
+- Decision: Azure `api_version` set to 2024-10-21, because the SDK needs one even with Entra ID (2026-11-28T14:47:35Z).
 
 ## Summary (filled at ship, P4)
 
