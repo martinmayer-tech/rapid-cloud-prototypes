@@ -34,7 +34,7 @@ exceptions:
 stack:
   language: "python"
   runtime: "python"
-  framework: "starlette"
+  api: "starlette"
   frontend: "none"
   styling: "none"
   componentLibrary: "none"
