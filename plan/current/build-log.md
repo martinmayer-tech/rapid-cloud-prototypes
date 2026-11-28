@@ -130,6 +130,10 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - In progress: U3 storage and schema (2026-11-28T14:44:46Z)
 - In progress: U4 embedder and chunker (2026-11-28T14:44:46Z)
 - In progress: U10 CI workflow (2026-11-28T14:44:46Z)
+- RED: U10 CI workflow (config, 2026-11-28T14:46:01Z)
+- GREEN: U10 CI workflow (config, 2026-11-28T14:46:01Z)
+- Done: U10 CI workflow (config, primary, medium, 2026-11-28T14:46:01Z)
+- Tests run: REQ-010: actionlint and zizmor on `.github/workflows/da-brain.yml`, clean. Zizmor findings in `ravintio.yml` predate this run and match baseline suite `test-0000394` (2026-11-28T14:46:01Z).
 
 ## Summary (filled at ship, P4)
 

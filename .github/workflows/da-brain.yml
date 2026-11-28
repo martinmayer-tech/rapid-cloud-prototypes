@@ -1,0 +1,46 @@
+name: da-brain tests
+
+# Runs the offline da-brain tests on pull requests and on pushes to main.
+on:
+  pull_request:
+    paths:
+      - 'src/da-brain/**'
+      - '.github/workflows/da-brain.yml'
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/da-brain/**'
+      - '.github/workflows/da-brain.yml'
+
+# The job only reads the repo.
+permissions:
+  contents: read
+
+# A new run for the same ref replaces the old one.
+concurrency:
+  group: da-brain-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: src/da-brain
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # uv is installed with pip so that no extra action needs pinning.
+      - name: Install uv
+        run: |
+          python3 -m pip install --user uv==0.11.32
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Sync dependencies
+        run: uv sync --locked
+
+      - name: Run tests
+        run: uv run pytest -q -m "not azure"
