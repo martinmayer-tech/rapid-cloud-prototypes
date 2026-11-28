@@ -1,0 +1,292 @@
+openapi: 3.1.0
+info:
+  title: da-brain core API
+  version: 0.1.0
+  summary: Local CRUD API of the da-brain core service.
+  description: >-
+    The core service serves this API over HTTP on the Unix socket core.sock in
+    the data folder. No TCP port opens. MCP adapters and the hook client are
+    its only clients. Writes return 202 with a queue id and apply through the
+    single writer.
+servers:
+  - url: http://localhost
+    description: Unix socket core.sock in the data folder. The host name is ignored.
+paths:
+  /v1/health:
+    get:
+      operationId: getHealth
+      summary: Report that the core is up.
+      responses:
+        "200":
+          description: The core is up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /v1/memories:
+    post:
+      operationId: createMemory
+      summary: Queue a new memory. Backs the save_memory tool.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoryCreate"
+      responses:
+        "202":
+          description: Journaled and queued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        "422":
+          $ref: "#/components/responses/Invalid"
+  /v1/interactions:
+    post:
+      operationId: createInteraction
+      summary: Queue a request and answer pair. Backs log_interaction and the hook client.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InteractionCreate"
+      responses:
+        "202":
+          description: Journaled and queued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        "422":
+          $ref: "#/components/responses/Invalid"
+  /v1/queue/{request_id}:
+    get:
+      operationId: getQueueStatus
+      summary: Report the state of a queued write.
+      parameters:
+        - name: request_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The state of the write.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueStatus"
+        "404":
+          description: No write has this id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/search:
+    get:
+      operationId: search
+      summary: Hybrid search over memories and interactions. Backs search_brain.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 2000
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        "200":
+          description: Ranked results.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "422":
+          $ref: "#/components/responses/Invalid"
+  /v1/recent-context:
+    get:
+      operationId: getRecentContext
+      summary: The 10 newest memories and up to 20 project memories. Backs brain://recent-context.
+      responses:
+        "200":
+          description: Recent context.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecentContext"
+components:
+  responses:
+    Invalid:
+      description: The input failed validation. Nothing was journaled.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Tag:
+      type: string
+      pattern: "^[a-z0-9][a-z0-9-]{0,49}$"
+    Category:
+      type: string
+      enum: [fact, preference, project, decision]
+    MemoryCreate:
+      type: object
+      additionalProperties: false
+      required: [content, category]
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 32000
+        category:
+          $ref: "#/components/schemas/Category"
+        tags:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/Tag"
+          default: []
+        importance_score:
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 0.5
+    InteractionCreate:
+      type: object
+      additionalProperties: false
+      required: [request, output, session_id]
+      properties:
+        request:
+          type: string
+          minLength: 1
+          maxLength: 200000
+        output:
+          type: string
+          minLength: 1
+          maxLength: 200000
+        session_id:
+          type: string
+          pattern: "^[A-Za-z0-9_.:-]{1,128}$"
+        tags:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/Tag"
+          default: []
+    Accepted:
+      type: object
+      required: [request_id, status]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          const: queued
+    QueueStatus:
+      type: object
+      required: [request_id, status]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, stored, failed]
+        row_id:
+          type: [string, "null"]
+          format: uuid
+    SearchResult:
+      type: object
+      required: [type, id, timestamp, snippet, score]
+      properties:
+        type:
+          type: string
+          enum: [memory, interaction]
+        id:
+          type: string
+          format: uuid
+        timestamp:
+          type: string
+          format: date-time
+        snippet:
+          type: string
+        score:
+          type: number
+        category:
+          oneOf:
+            - $ref: "#/components/schemas/Category"
+            - type: "null"
+    SearchResponse:
+      type: object
+      required: [results, vector]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchResult"
+        vector:
+          type: boolean
+          description: False when the query embedding failed and only keyword results ran.
+    Memory:
+      type: object
+      required: [id, created_at, category, content, tags]
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        category:
+          $ref: "#/components/schemas/Category"
+        content:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
+    RecentContext:
+      type: object
+      required: [recent, projects]
+      properties:
+        recent:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/Memory"
+        projects:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/Memory"
+    Health:
+      type: object
+      required: [status, schema_version, pending_writes]
+      properties:
+        status:
+          type: string
+          const: ok
+        schema_version:
+          type: integer
+        pending_writes:
+          type: integer
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        field:
+          type: [string, "null"]
