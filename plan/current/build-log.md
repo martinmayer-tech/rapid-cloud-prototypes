@@ -63,6 +63,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (C4): the human asked for a C4 diagram. Written at `docs/da-brain/c4-architecture.md`. All four diagrams render with mermaid 11.4.1.
 - P0 exchange (release 2 note): the human kept the Haiku extractor for release 2. The Claude Max monthly API credit pays for it, with no extra charges. Recorded in entry 0000004.
 - P0 exchange (embedding concern): Q: What worries you about the embedding model? / A: Running it in the cloud for release 3. Recorded in entry 0000006.
+- P0 exchange (embedding): Q: Embedder interface, local English model first, chunking, model name stored, cache in `~/.da-brain/models/`? / A: Agreed, option 1.
 
 ---
 
