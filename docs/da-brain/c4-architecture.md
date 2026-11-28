@@ -191,6 +191,8 @@ C4Container
   Rel(core, ext, "Hands over each new interaction")
   Rel(ext, api, "Extract memories", "HTTPS")
   Rel(ext, core, "Saves new memories")
+  UpdateRelStyle(core, ext, $offsetY="-25")
+  UpdateRelStyle(ext, core, $offsetY="25")
 ```
 
 ### Comparison
