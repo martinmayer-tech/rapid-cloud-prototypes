@@ -52,6 +52,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Session restart: the worker process restarted at 2026-11-28T03:36:01Z. The working tree and every commit survived.
 - P0 exchange (acceptance criteria): Q: Do the 11 criteria AC-1 to AC-11 hold? / A: Agree to all 11.
 - Resume: strict-mode banner at 10:57 local. Resume detection found P0 in progress. Ack rewritten with this session id.
+- P0 exchange (latency): Q: p95 under 300 ms for search and under 150 ms for writes? / A: No latency target. Recorded as deferred.
 
 ---
 

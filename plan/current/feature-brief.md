@@ -101,7 +101,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 
 | NFR | Target | Measurement |
 |-----|--------|-------------|
-| Latency | pending | pending |
+| Latency | Deferred by the human on 2026-11-28 | none. A later release may add a benchmark. |
 | Availability | Local process. Not applicable. | none |
 | Throughput | Single user | none |
 | Security | Data stays on the machine. No network calls at run time except the embedding model's first download. | Test and review |
