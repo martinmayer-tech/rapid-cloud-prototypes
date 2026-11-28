@@ -193,6 +193,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Gate: autonomous run, no stop.
 - Complete: P2 (2026-11-28T15:12:40Z)
 
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-11-28T15:12:57Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `pending` |
+
 ## Summary (filled at ship, P4)
 
 | Metric | Value |
