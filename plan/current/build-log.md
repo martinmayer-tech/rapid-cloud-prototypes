@@ -147,6 +147,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - In progress: U5 core service, journal, writer, and lifecycle (2026-11-28T14:49:04Z)
 - In progress: U6 search and recent context (2026-11-28T14:49:04Z)
 - In progress: U7 vault (2026-11-28T14:49:04Z)
+- RED: U7 vault (code, 2026-11-28T14:49:41Z)
+- GREEN: U7 vault (code, 2026-11-28T14:49:41Z)
+- Done: U7 vault (code, primary, medium, 2026-11-28T14:49:41Z)
+- Tests run: REQ-006: tests/test_vault.py, 21 passed (2026-11-28T14:49:41Z)
+- Quirk: `python-frontmatter` strips edge whitespace from a body on load, so vault files may differ from the database at the edges. The database stays the source of truth. Goes to quirks.md in U11 (2026-11-28T14:49:41Z).
 
 ## Summary (filled at ship, P4)
 
