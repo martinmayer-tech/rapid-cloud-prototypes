@@ -174,6 +174,10 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - In progress: U9 hook client (2026-11-28T15:01:27Z)
 - Departure: U11 starts beside U9. U11 writes docs and config only, and touches no file U9 writes (2026-11-28T15:01:46Z).
 - In progress: U11 living docs and config (2026-11-28T15:01:46Z)
+- RED: U9 hook client (code, 2026-11-28T15:04:41Z)
+- GREEN: U9 hook client (code, 2026-11-28T15:04:42Z)
+- Done: U9 hook client (code, primary, high, 2026-11-28T15:04:42Z)
+- Tests run: REQ-008: tests/test_hook.py, 25 passed. Whole suite 248 passed, 1 skipped (2026-11-28T15:04:42Z)
 
 ## Summary (filled at ship, P4)
 

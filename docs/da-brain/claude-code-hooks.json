@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv --directory /path/to/rapid-cloud-prototypes/src/da-brain run da-brain-hook"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv --directory /path/to/rapid-cloud-prototypes/src/da-brain run da-brain-hook"
+          }
+        ]
+      }
+    ]
+  }
+}
