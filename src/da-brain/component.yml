@@ -3,7 +3,7 @@ id: "da-brain"
 name: "da-brain"
 feature: "0000007-da-brain-core"
 version: "0.1.0"
-status: "planned"
+status: "active"
 type: "component-pack"
 domain: "personal-knowledge"
 summary: "A local second brain that stores and searches Claude requests, answers, and memories over MCP."
@@ -92,6 +92,7 @@ scope:
   outOfScope:
     - "Memory extraction, entity graph, and CLI wrapper (release 2)"
     - "Cloud hosting (release 3)"
+    - "Updating or deleting a memory (entry 0000022)"
   deferred:
     - "Latency target"
 
@@ -103,12 +104,34 @@ risk:
     - "R-004 Azure OpenAI unreachable"
 
 quality:
+  # The numbers count tests by file, not a coverage percentage. 249 tests in all.
+  # unit: storage, embedder, search, vault, config, config files, scaffold.
+  # integration: core, hook, client, and the MCP tests that use an in-process server.
+  # e2e: real core processes (durability) and the stdio subprocess test.
+  # One test skips unless DA_BRAIN_AZURE_ENDPOINT is set. See docs/da-brain/test-coverage.md.
   testCoverage:
-    unit: 0
-    integration: 0
-    e2e: 0
-  techDebt: []
-  quirks: []
+    unit: 147
+    integration: 93
+    e2e: 9
+  techDebt:
+    - "0000021 An MCP adapter does not restart a core that dies after it starts"
+    - "0000022 No API to update or delete a memory (scope decision)"
+    - "0000023 No latency target or benchmark (scope decision)"
+    - "0000024 Core start and stop helpers are duplicated across test files"
+    - "0000025 The core log does not name az login when Azure sign-in fails"
+  quirks:
+    - "python-frontmatter strips edge whitespace from a vault body on load"
+    - "mcp 2.x renamed FastMCP to MCPServer, and httpx ships as httpx2"
+    - "Azure api_version is pinned to 2024-10-21 because the SDK needs one"
+    - "Unix sockets and fcntl mean no Windows support"
+    - "uvicorn creates the socket at 0666 and the core sets 0600 after startup"
+    - "mcp_server.main parses its flags with argparse"
+    - "The fallback table chunk_vec_py holds vectors if sqlite-vec fails to load, and vectors do not migrate between backends"
+    - "Startup repair runs in a background thread"
+    - "DA_BRAIN_WRITER_DELAY_MS slows the writer and is for tests only"
+    - "A Unix socket path must stay short, so keep DA_BRAIN_HOME short"
+    - "The adapter starts the core with no output, so exit code 3 is invisible"
+    - "A missing Azure endpoint or deployment leaves rows without vectors"
 
 pipeline:
   templateVersion: "1.0.0"
@@ -120,6 +143,6 @@ metadata:
   updatedAt: "2026-11-28"
   createdBy: "agent"
   lastModifiedBy: "agent"
-  skill: "ravintio-plan"
+  skill: "ravintio-implement"
   tool: "claude-code"
   model: "primary tier"

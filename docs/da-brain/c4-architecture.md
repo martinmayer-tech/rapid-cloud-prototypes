@@ -1,11 +1,11 @@
 ---
 title: "da-brain C4 architecture"
 summary: "Context, container, and component views of da-brain, with release 1 in scope and later releases marked."
-status: "draft"
+status: "active"
 ---
 # da-brain C4 architecture
 
-> Status: draft for the P0 design of feature 0000007-da-brain-core. The design gate confirms it.
+> Status: matches the code of feature 0000007-da-brain-core.
 
 da-brain is a second brain for Claude. It stores requests, answers, and memories on the human's machine, and Claude searches them through MCP.
 
@@ -52,12 +52,12 @@ C4Container
   System_Ext(aoai, "Azure OpenAI", "text-embedding-3-small")
 
   System_Boundary(b, "da-brain") {
-    Container(mcp, "MCP adapter", "Python, mcp SDK (FastMCP)", "One process for each Claude client. Exposes 3 tools and 1 resource. Starts the core if none runs.")
-    Container(hook, "Hook client", "Python script", "Called by Claude Code UserPromptSubmit and Stop hooks. Logs each turn and always exits 0.")
-    Container(core, "Core service", "Python, Starlette, uvicorn", "The only owner of the data. CRUD API, write queue, single writer.")
+    Container(mcp, "MCP adapter", "Python, mcp SDK (MCPServer), da-brain-mcp", "One process for each Claude client. Exposes 3 tools and 1 resource. Starts the core if none runs.")
+    Container(hook, "Hook client", "Python script, da-brain-hook", "Called by Claude Code UserPromptSubmit and Stop hooks. Logs each turn and always exits 0.")
+    Container(core, "Core service", "Python, Starlette, uvicorn, da-brain-core", "The only owner of the data. CRUD API, write queue, single writer.")
     ContainerDb(db, "brain.db", "SQLite, WAL, FTS5, sqlite-vec", "Interactions, memories, keyword and vector indexes")
     ContainerDb(journal, "Write journal", "Files in ~/.da-brain/", "Queued writes not yet stored")
-    ContainerDb(vault, "Vault", "Markdown with YAML frontmatter", "One file for each memory and major output")
+    ContainerDb(vault, "Vault", "Markdown with YAML frontmatter", "One file for each memory")
   }
 
   Rel(desktop, mcp, "Starts and calls", "stdio")
@@ -120,7 +120,7 @@ sequenceDiagram
   participant W as Single writer
   participant D as brain.db
   C->>M: log_interaction(request, output, tags)
-  M->>A: POST /interactions
+  M->>A: POST /v1/interactions
   A->>J: append entry with request id
   A-->>M: 202 with queue id
   M-->>C: queued, queue id

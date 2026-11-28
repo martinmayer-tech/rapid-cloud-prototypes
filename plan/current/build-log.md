@@ -178,6 +178,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U9 hook client (code, 2026-11-28T15:04:42Z)
 - Done: U9 hook client (code, primary, high, 2026-11-28T15:04:42Z)
 - Tests run: REQ-008: tests/test_hook.py, 25 passed. Whole suite 248 passed, 1 skipped (2026-11-28T15:04:42Z)
+- RED: U11 living docs and config (docs, 2026-11-28T15:10:25Z)
+- GREEN: U11 living docs and config (docs, 2026-11-28T15:10:25Z)
+- Done: U11 living docs and config (docs, primary, high, 2026-11-28T15:10:25Z)
+- Tests run: REQ-007: tests/test_config_files.py, 3 passed (2026-11-28T15:10:25Z)
+- Fix: `.gitignore` ignored every `CLAUDE.md`. A negation rule now tracks `src/*/CLAUDE.md` (2026-11-28T15:10:25Z).
 
 ## Summary (filled at ship, P4)
 

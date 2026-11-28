@@ -21,3 +21,6 @@ pending/
 core.sock
 core.lock
 core.log*
+
+# Each prototype keeps its own CLAUDE.md under src/{id}/.
+!src/*/CLAUDE.md
