@@ -56,6 +56,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (error paths): Q: Error and recovery defaults, AC-12? / A: Asked for a queue instead of a busy-timeout error.
 - P0 exchange (write queue): Q: On-disk spool? / A: Proposed a core API layer with a built-in queue.
 - P0 exchange (core API): Q: Core API service owns the data, with a journaled write queue, AC-12 to AC-15? / A: Yes agreed.
+- P0 exchange (NFR): Q: Durability target of 0 lost and 0 duplicated writes across a forced stop? / A: Agreed.
 
 ---
 

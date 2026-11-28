@@ -102,6 +102,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 | NFR | Target | Measurement |
 |-----|--------|-------------|
 | Latency | Deferred by the human on 2026-11-28 | none. A later release may add a benchmark. |
+| Durability | 0 lost and 0 duplicated writes | A test queues 1,000 writes, stops the core with `SIGKILL` part-way, restarts it, and finds exactly 1,000 distinct rows |
 | Availability | Local process. Not applicable. | none |
 | Throughput | Single user | none |
 | Security | Data stays on the machine. No network calls at run time except the embedding model's first download. | Test and review |
@@ -156,5 +157,5 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 - [ ] AC-11: A GitHub Actions workflow runs the da-brain tests on every PR (checked in CI).
 - [ ] AC-12: After a failed embedding or a failed vault write, the next start fills the embedding and writes the vault file.
 - [ ] AC-13: With the writer busy, a write returns `202` and a queue id, then becomes searchable.
-- [ ] AC-14: A queued write survives a stop and restart of the core service.
+- [ ] AC-14: Every queued write survives a forced stop and restart of the core service exactly once.
 - [ ] AC-15: An MCP adapter starts the core service when none runs, and a second core refuses to start.
