@@ -144,6 +144,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U3 storage and schema (code, primary, high, 2026-11-28T14:47:46Z)
 - Tests run: REQ-004, REQ-009: tests/test_storage.py, 56 passed. Whole suite 94 passed, 1 skipped (2026-11-28T14:47:46Z)
 - Deviation: Storage adds `close()` and shares one locked connection across methods. The data contract now names the `chunk_vec_py` fallback table (2026-11-28T14:47:46Z).
+- In progress: U5 core service, journal, writer, and lifecycle (2026-11-28T14:49:04Z)
+- In progress: U6 search and recent context (2026-11-28T14:49:04Z)
+- In progress: U7 vault (2026-11-28T14:49:04Z)
 
 ## Summary (filled at ship, P4)
 
