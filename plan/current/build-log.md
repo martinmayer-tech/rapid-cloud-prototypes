@@ -74,6 +74,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Scope Lock (error path): Writes queue with `202`. Bad input returns a tool error. The next start repairs failed embeddings and vault writes. Hooks never block. [source: draft-accepted]
 - Scope Lock (cross-session continuity): The journal replays at start, each write lands once, and each write is one transaction. [source: draft-accepted]
 - Scope Lock complete. All four scenario paths captured. The human replied "Accept all" to the four labelled drafts.
+- Run mode: gated (2026-11-28T14:30:55Z)
 
 ---
 
