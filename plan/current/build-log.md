@@ -99,6 +99,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Gate: autonomous run, no stop.
 - Complete: P1 (2026-11-28T14:39:52Z)
 
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-11-28T14:40:13Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-implement |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `pending` |
+
 ---
 
 ## Summary (filled at ship, P4)
