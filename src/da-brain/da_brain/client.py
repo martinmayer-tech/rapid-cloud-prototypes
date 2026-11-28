@@ -97,8 +97,12 @@ class CoreClient:
         """
         if self._healthy():
             return None
+        # Start in the data folder, with -P, so no module in the caller's
+        # working folder can shadow a da-brain import (security finding S-009).
+        self.settings.ensure_home()
         process = subprocess.Popen(
-            [sys.executable, "-m", "da_brain.core"],
+            [sys.executable, "-P", "-m", "da_brain.core"],
+            cwd=self.settings.home,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,

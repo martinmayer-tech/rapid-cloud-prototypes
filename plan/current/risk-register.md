@@ -15,7 +15,7 @@ version: "0.1.0"
 
 | ID | Category | Description | Likelihood | Impact | Mitigation | Status |
 |----|----------|------------|------------|--------|-----------|--------|
-| R-001 | technical | The `sqlite-vec` extension fails to load in the Python build on the Mac or in CI | medium | medium | Use the `uv`-managed Python. Fall back to cosine similarity in Python behind the same search interface, and log the fallback. | open |
+| R-001 | technical | The `sqlite-vec` extension fails to load in the Python build on the Mac or in CI | medium | medium | Use the `uv`-managed Python. Fall back to cosine similarity in Python behind the same search interface. The core logs `event=vector_backend_fallback`. | open |
 | R-002 | technical | The journal replay stores a write twice after a forced stop between commit and journal delete | medium | high | A unique index on `request_id`. Replay skips stored ids. REQ-009 AC-2 counts rows after `SIGKILL`. | open |
 | R-003 | operational | The release fills its 8-point budget exactly and overruns | high | medium | Streamable HTTP and the `launchd` file go first. `launchd` is already out of scope. | open |
 | R-004 | operational | Azure OpenAI is unreachable or the `az login` refresh token expires | medium | low | Rows store without vectors. Keyword search works. The writer fills vectors later and logs a warning naming `az login`. | open |
@@ -26,6 +26,9 @@ version: "0.1.0"
 | R-009 | technical | Two MCP adapters start the core at the same moment | medium | low | The `fcntl` lock lets one core win. The loser exits 3, and both adapters connect to the winner. | open |
 | R-010 | technical | The Claude Code hook payload or transcript format changes | medium | medium | The hook exits 0 on any error, so Claude Code never blocks. A test pins the sample payload. | open |
 | R-011 | compliance | Azure OpenAI processing terms apply to the embedded text | low | medium | The human owns the Azure subscription and its data terms. The run guide names the data flow. | accepted |
+| R-012 | security | A stored memory holds instructions that steer a later session (finding S-003) | low | medium | Entry 0000028 labels returned text as stored data | open |
+| R-013 | security | The hooks capture a secret typed into Claude Code (finding S-002) | medium | high | Entry 0000027 adds a filter and an opt-out. The hooks are opt-in. | open |
+| R-014 | security | `--http` mode exposes the brain to other local users (finding S-001) | low | high | Entry 0000026. The run guide warns against it. | open |
 
 ## Assumptions Logged as Risks
 

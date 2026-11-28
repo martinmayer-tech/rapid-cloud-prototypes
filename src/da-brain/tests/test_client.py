@@ -284,3 +284,23 @@ def test_req_004_client_requests_never_log_the_query_text(live: CoreClient, capl
     with caplog.at_level(logging.DEBUG):
         live.search("secret-query-text-41x", limit=1)
     assert "secret-query-text-41x" not in caplog.text
+
+
+def test_req_009_core_starts_in_the_data_folder_not_the_callers_folder(
+        client: CoreClient, settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Security finding S-009: a module in the caller's folder must not shadow da-brain imports."""
+    import subprocess as sp
+
+    seen: dict = {}
+
+    class _Stop(Exception):
+        pass
+
+    def fake_popen(args, **kwargs):
+        seen.update(kwargs)
+        raise _Stop
+
+    monkeypatch.setattr(sp, "Popen", fake_popen)
+    with pytest.raises(_Stop):
+        client.ensure_core(timeout=0.1)
+    assert Path(seen["cwd"]) == settings.home

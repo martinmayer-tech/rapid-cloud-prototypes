@@ -223,6 +223,13 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Docs sync: test counts now 254 in `component.yml` and `test-coverage.md`. Quirks 13 and 14 record the transitive `requests` and the logger level (2026-11-28T15:18:09Z).
 - Verification: `plan/current/verification-report.md` written. 21 criteria verified, 3 rest on tests only, 3 not verifiable here: Claude Desktop, CI, and real Azure (2026-11-28T15:18:09Z).
 - Security review: fresh-context agent. 0 critical, 0 high, 3 medium, 10 low, 1 informational. Overall risk medium. pip-audit on the locked set found no known vulnerabilities, with a control check that confirmed the service answered (2026-11-28T15:20:34Z).
+- RED: P3 cycle 3 security fixes (code, 2026-11-28T15:20:48Z)
+- GREEN: P3 cycle 3 security fixes (code, 2026-11-28T15:22:43Z)
+- Done: P3 cycle 3 security fixes (code, inline, none, 2026-11-28T15:22:43Z)
+- P3 cycle 3: check security review. Error: R-001 promised a fallback log line that no code wrote, and finding S-009 let a module in the caller's folder shadow core imports. Fix: `storage.py` logs `event=vector_backend_fallback`. `client.py` starts the core with `-P` in the data folder. Result: 2 new tests pass, 255 pass in all. A planted `sqlite_vec.py` did not run in an execution check (2026-11-28T15:22:43Z).
+- Rework: REQ-004: fallback log line in storage.py (2026-11-28T15:22:43Z)
+- Rework: REQ-009: core start with -P in the data folder, client.py (2026-11-28T15:22:43Z)
+- Security follow-up: open findings filed as entries 0000026 to 0000030. Risks R-012 to R-014 added. The run guide names the data flow and warns about HTTP mode (2026-11-28T15:22:43Z).
 
 ## Summary (filled at ship, P4)
 

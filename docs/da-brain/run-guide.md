@@ -7,6 +7,10 @@ This guide takes you from a clean Mac to a brain that stores a memory. Each step
 
 > **Privacy warning.** The brain holds personal text in `~/.da-brain/`. Do not sync `~/.da-brain/vault/` to iCloud Drive or Obsidian Sync. A sync sends your memories off the Mac. The data folder sits outside iCloud Drive by default, so leave it there.
 
+> **Data flow.** The core sends the text of each memory and interaction to your Azure OpenAI resource to make embeddings. No other text leaves the Mac.
+
+> **HTTP mode.** `da-brain-mcp --http` opens a TCP port on 127.0.0.1 with no authentication. Any process on the Mac can then read the brain. Use it only for a local test on a single-user Mac, and stop it afterwards.
+
 ## 1. Prerequisites
 
 - macOS.

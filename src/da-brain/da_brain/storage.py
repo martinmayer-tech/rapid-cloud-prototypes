@@ -8,6 +8,7 @@ This module never logs or prints stored text.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 import sqlite3
@@ -23,6 +24,8 @@ import sqlite_vec
 from da_brain.models import ChunkHit, ChunkInput, InteractionRow, MemoryRow, OwnerType
 
 SCHEMA_VERSION = 1
+
+log = logging.getLogger("da_brain.storage")
 
 _WORD = re.compile(r"\w+")
 
@@ -169,8 +172,10 @@ class Storage:
             sqlite_vec.load(conn)
             conn.enable_load_extension(False)
             self.vector_backend = "sqlite-vec"
-        except Exception:  # noqa: BLE001 - any load failure selects the fallback
+        except Exception as exc:  # noqa: BLE001 - any load failure selects the fallback
             self.vector_backend = "python"
+            log.warning("event=vector_backend_fallback vector_backend=python error=%s",
+                        type(exc).__name__)
         return conn
 
     def close(self) -> None:

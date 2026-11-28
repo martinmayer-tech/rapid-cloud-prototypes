@@ -493,3 +493,19 @@ def test_req_009_fallback_migrate_is_idempotent(python_store: Storage) -> None:
     before = _table_names(python_store)
     assert python_store.migrate() == 1
     assert _table_names(python_store) == before
+
+
+def test_req_004_fallback_logs_a_warning(brain_home, monkeypatch: pytest.MonkeyPatch,
+                                         caplog: pytest.LogCaptureFixture) -> None:
+    """Risk R-001 promises a log line when the core falls back to Python vectors."""
+    import logging
+
+    import da_brain.storage as storage_module
+
+    def boom(conn):
+        raise OSError("no extension")
+
+    monkeypatch.setattr(storage_module.sqlite_vec, "load", boom)
+    with caplog.at_level(logging.WARNING, logger="da_brain"):
+        Storage(brain_home / "fb.db", dimensions=4).connect().close()
+    assert "vector_backend=python" in caplog.text
