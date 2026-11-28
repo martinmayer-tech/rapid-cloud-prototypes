@@ -13,7 +13,7 @@ da-brain is a second brain for Claude. It stores requests, answers, and memories
 
 - Release 1 (feature 0000007) builds every element without a release tag.
 - Elements tagged "release 2" or "release 3" are later releases, shown for context only.
-- No element calls a paid model. Claude in the session decides what to save.
+- Release 1 calls no paid model. Release 2 decides how memories get captured. See "Memory capture options" below.
 
 ## Level 1: System context
 
@@ -134,6 +134,75 @@ sequenceDiagram
 
 | Release | Adds | Change to this view |
 |---------|------|---------------------|
-| 2 | Memory capture, entity graph | Claude in the session calls `save_memory`, steered by instructions. New graph tables behind the storage interface. No paid model by default. |
+| 2 | Memory capture, entity graph | Option A or option B below, or both. New graph tables behind the storage interface. |
 | 3 | Remote brain | The core service runs in a container in Azure or AWS. An MCP adapter over HTTPS with auth sits in front of it. |
 | Backlog 0000012 | Backup and restore | A snapshot job reads `brain.db` and the vault |
+
+## Memory capture options (release 2, undecided)
+
+A memory is a short fact, preference, project, or decision taken from a conversation, such as "use SQLite, not a graph database". Release 1 stores whole interactions. Release 2 adds a way to turn them into memories. Two options exist, and they can run together.
+
+### Option A: without the Haiku extractor
+
+Claude, already in the conversation, decides what to remember and calls `save_memory`. Instructions in `CLAUDE.md` and in chat project instructions steer it.
+
+```mermaid
+C4Container
+  title Option A: Claude in the session saves memories
+
+  Person(human, "Human")
+  System_Ext(claude, "Claude in the session", "Desktop, Code, or claude.ai. Reads the da-brain instructions.")
+
+  System_Boundary(b, "da-brain") {
+    Container(mcp, "MCP adapter", "Python, mcp SDK")
+    Container(core, "Core service", "Python", "CRUD API, queue, single writer")
+    ContainerDb(db, "brain.db", "SQLite", "Interactions and memories")
+  }
+
+  Rel(human, claude, "Talks to")
+  Rel(claude, mcp, "1. log_interaction, 2. save_memory when it spots a fact", "MCP")
+  Rel(mcp, core, "CRUD calls", "Unix socket")
+  Rel(core, db, "Stores")
+```
+
+### Option B: with the Haiku extractor
+
+da-brain sends each logged interaction to Claude Haiku 5.5 in the background. Haiku returns candidate memories, and da-brain stores the ones that are new.
+
+```mermaid
+C4Container
+  title Option B: background Haiku extractor
+
+  Person(human, "Human")
+  System_Ext(claude, "Claude in the session", "Desktop, Code, or claude.ai")
+  System_Ext(api, "Claude API", "claude-haiku-5-5, paid per token, needs ANTHROPIC_API_KEY")
+
+  System_Boundary(b, "da-brain") {
+    Container(mcp, "MCP adapter", "Python, mcp SDK")
+    Container(core, "Core service", "Python", "CRUD API, queue, single writer")
+    Container(ext, "Extractor", "Python, anthropic SDK, thread", "Sends each interaction to Haiku. Drops memories too close to stored ones.")
+    ContainerDb(db, "brain.db", "SQLite", "Interactions and memories")
+  }
+
+  Rel(human, claude, "Talks to")
+  Rel(claude, mcp, "log_interaction", "MCP")
+  Rel(mcp, core, "CRUD calls", "Unix socket")
+  Rel(core, db, "Stores the interaction")
+  Rel(core, ext, "Hands over each new interaction")
+  Rel(ext, api, "Extract memories", "HTTPS")
+  Rel(ext, core, "Saves new memories")
+```
+
+### Comparison
+
+| Concern | Option A: without Haiku | Option B: with Haiku |
+|---------|-------------------------|----------------------|
+| Extra cost | None | About $0.30 per 1,000 interactions |
+| API key | None | `ANTHROPIC_API_KEY` on the machine |
+| Data leaving the machine | No more than the Claude conversation already sends | Every logged interaction goes to the Claude API a second time |
+| Coverage | Only what Claude chooses to save. It may forget. | Every logged interaction, every time |
+| Consistency | Varies with the session, model, and instructions | One prompt and one model, so results stay uniform |
+| Works offline | Yes, apart from Claude itself | No. Extraction waits until the API is reachable. |
+| Moving parts | None beyond release 1 | Extractor thread, retries, deduplication, key handling |
+
+**Both together:** Claude saves what it notices. Haiku runs only on interactions where Claude saved nothing, which cuts the cost.

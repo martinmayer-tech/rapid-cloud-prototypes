@@ -59,7 +59,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (NFR): Q: Durability target of 0 lost and 0 duplicated writes across a forced stop? / A: Agreed.
 - P0 exchange (security): Q: Security and data defaults, with a `0700` data folder, a `0600` socket, and no TCP? / A: Agreed.
 - P0 exchange (embedding): Q: Embedding model design points? / A: Asked about running cost, then about Haiku. Still open.
-- P0 exchange (extractor): Q: Why Haiku? / A: The human finds a Haiku extractor a poor fit. Release 2 leads with Claude in the session calling `save_memory`.
+- P0 exchange (extractor): Q: Why Haiku? / A: The human said Haiku feels odd but has not decided. They asked for diagrams with and without the Haiku extractor to understand the idea. Release 2 decides.
 - P0 exchange (C4): the human asked for a C4 diagram. Written at `docs/da-brain/c4-architecture.md`. All four diagrams render with mermaid 11.4.1.
 
 ---
