@@ -172,6 +172,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Quirk: `mcp_server.main` parses `--http` with `argparse`, which the Python library list rates acceptable but not preferred. Two flags do not justify a new library (2026-11-28T15:01:27Z).
 - Known gap: an adapter does not restart a core that dies after start. Its tools then return an unavailable error. Goes to tech-debt.md in U11 (2026-11-28T15:01:27Z).
 - In progress: U9 hook client (2026-11-28T15:01:27Z)
+- Departure: U11 starts beside U9. U11 writes docs and config only, and touches no file U9 writes (2026-11-28T15:01:46Z).
+- In progress: U11 living docs and config (2026-11-28T15:01:46Z)
 
 ## Summary (filled at ship, P4)
 
