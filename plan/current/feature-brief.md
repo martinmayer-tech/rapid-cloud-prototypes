@@ -68,7 +68,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 | Framework | Official `mcp` SDK (FastMCP). Starlette and uvicorn for the core API, from the `mcp` dependency tree. |
 | Frontend | none |
 | Database | SQLite with FTS5 and `sqlite-vec` |
-| Embeddings | `Embedder` interface. First backend: `fastembed` with `BAAI/bge-small-en-v1.5`, 384 dimensions, cache in `~/.da-brain/models/`. Long texts split into overlapping chunks of about 400 tokens. Each vector stores its model name. |
+| Embeddings | `Embedder` interface. Backend: the cloud's own embedding service (option C), provider pending. Long texts split into overlapping chunks. Each vector stores its model name. Tests use a fake embedder. |
 | ORM | none, plain `sqlite3` |
 | Testing | `pytest` |
 | IaC | none in this release |
