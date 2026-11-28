@@ -230,6 +230,10 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Rework: REQ-004: fallback log line in storage.py (2026-11-28T15:22:43Z)
 - Rework: REQ-009: core start with -P in the data folder, client.py (2026-11-28T15:22:43Z)
 - Security follow-up: open findings filed as entries 0000026 to 0000030. Risks R-012 to R-014 added. The run guide names the data flow and warns about HTTP mode (2026-11-28T15:22:43Z).
+- Tests run: pack suite in a clean clone, compared with the baseline. 3 new failing suites: the wording allowlist suite and its regression copy, and `test-0000493-req-004-handoff-text.sh`. PowerShell suites skipped, `pwsh` not found (2026-11-28T15:26:58Z).
+- P3 cycle 4: check pack wording allowlist. Error: `src/da-brain/component.yml:37` holds the word the suite bans. Root cause: the pack template's `stack.framework` key. Fix: the manifest records Starlette under `api`. Result: both wording suites pass (2026-11-28T15:26:58Z).
+- Finding: `test-0000493` finds the repo root by `product.yml`. This repo now has one, so the suite compares `src/ravintio-zero/` with `ravintio-zero/`. Only the installed tree exists here. The fix needs a pack edit, outside the design's Component Paths (2026-11-28T15:26:58Z).
+- Blocked: new failing pack suite test-0000493-req-004-handoff-text.sh needs a pack edit outside scope (2026-11-28T15:26:58Z)
 
 ## Summary (filled at ship, P4)
 

@@ -13,7 +13,7 @@ summary: "P3 results for the autonomous run: checks, security, execution, and do
 | Lint (ruff) | Pass after cycle 1. Two deliberate broad catches keep a reasoned `noqa` that cites ADR-0004 (`src/da-brain/da_brain/embedder.py`). |
 | Typecheck | Skipped. The stack declares none. |
 | Tests (da-brain) | 255 passed, 1 skipped. The skipped test needs real Azure settings. |
-| Tests (pack suite, clean clone) | Pending. The clean-clone run is still in progress. |
+| Tests (pack suite, clean clone) | 1 new failure, `test-0000493-req-004-handoff-text.sh`, awaiting a human decision. All other failures match the baseline. The wording suite passes after cycle 4. |
 | Build | Pass. `uv build` makes the sdist and the wheel. |
 | Archetype gates | Pass. None installed. |
 | CI | Runs on the pull request through `.github/workflows/da-brain.yml`. |
