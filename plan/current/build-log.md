@@ -75,6 +75,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Scope Lock (cross-session continuity): The journal replays at start, each write lands once, and each write is one transaction. [source: draft-accepted]
 - Scope Lock complete. All four scenario paths captured. The human replied "Accept all" to the four labelled drafts.
 - Run mode: gated (2026-11-28T14:30:55Z)
+- Run mode: autonomous (2026-11-28T14:31:54Z). The human changed it from gated.
 
 ---
 
