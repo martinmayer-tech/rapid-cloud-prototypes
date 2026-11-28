@@ -132,7 +132,7 @@ class AzureEmbedder:
                     azure_ad_token_provider=provider,
                     api_version=AZURE_API_VERSION,
                 )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - ADR-0004: every setup failure becomes EmbeddingError
                 raise EmbeddingError(
                     f"Azure sign-in or client setup failed ({type(exc).__name__})."
                 ) from None
@@ -151,7 +151,7 @@ class AzureEmbedder:
             if items and all(getattr(i, "index", None) is not None for i in items):
                 items.sort(key=lambda i: i.index)
             vectors = [list(i.embedding) for i in items]
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - ADR-0004: every SDK failure becomes EmbeddingError
             if _is_auth_failure(exc):
                 raise EmbeddingAuthError(f"Azure sign-in failed ({type(exc).__name__}).") from None
             raise EmbeddingError(f"Azure embedding call failed ({type(exc).__name__}).") from None

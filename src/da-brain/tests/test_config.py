@@ -23,9 +23,9 @@ def test_req_010_ensure_home_sets_mode_0700(settings: Settings) -> None:
 
 
 def test_req_010_network_guard_blocks_outside_hosts() -> None:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        with pytest.raises(RuntimeError, match="network access blocked"):
-            sock.connect(("203.0.113.1", 443))
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock, \
+            pytest.raises(RuntimeError, match="network access blocked"):
+        sock.connect(("203.0.113.1", 443))
 
 
 def test_req_002_memory_model_rejects_an_unknown_category() -> None:

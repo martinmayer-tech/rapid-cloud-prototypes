@@ -17,7 +17,13 @@ import threading
 import time
 import uuid
 
-from da_brain.embedder import AZ_LOGIN_HINT, Embedder, EmbeddingAuthError, EmbeddingError, chunk_text
+from da_brain.embedder import (
+    AZ_LOGIN_HINT,
+    Embedder,
+    EmbeddingAuthError,
+    EmbeddingError,
+    chunk_text,
+)
 from da_brain.journal import Journal, JournalEntry
 from da_brain.models import ChunkInput
 from da_brain.storage import Storage

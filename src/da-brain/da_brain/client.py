@@ -15,7 +15,7 @@ from __future__ import annotations
 import subprocess
 import sys
 import time
-from typing import Any
+from typing import Any, Self
 
 import httpx2
 
@@ -45,7 +45,7 @@ class CoreClient:
             timeout=timeout,
         )
 
-    def __enter__(self) -> CoreClient:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc_info: object) -> None:

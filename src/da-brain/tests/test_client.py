@@ -49,7 +49,7 @@ def core_pids(settings: Settings) -> list[int]:
     return [p for p in pids if _alive(p) and _is_core(p)]
 
 
-def wait_until(check, timeout: float = 15.0) -> bool:  # noqa: ANN001
+def wait_until(check, timeout: float = 15.0) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if check():
@@ -127,7 +127,7 @@ def test_req_009_core_started_by_hand_exits_3_while_adapter_core_runs(live: Core
     env = {**os.environ, "DA_BRAIN_HOME": str(brain_home), "DA_BRAIN_EMBEDDER": "fake"}
 
     result = subprocess.run([sys.executable, "-m", "da_brain.core"], cwd=PROJECT_DIR, env=env,
-                            capture_output=True, timeout=30)
+                            capture_output=True, timeout=30, check=False)
 
     assert result.returncode == 3
     assert live.health()["status"] == "ok"

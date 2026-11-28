@@ -18,7 +18,7 @@ _real_connect = socket.socket.connect
 _real_connect_ex = socket.socket.connect_ex
 
 
-def _guard(sock: socket.socket, address) -> None:  # noqa: ANN001
+def _guard(sock: socket.socket, address) -> None:
     if sock.family in (socket.AF_INET, socket.AF_INET6):
         host = address[0] if isinstance(address, tuple) else str(address)
         if host not in ("127.0.0.1", "::1", "localhost"):
@@ -30,11 +30,11 @@ def no_network(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) 
     if request.node.get_closest_marker("azure"):
         return
 
-    def connect(self, address):  # noqa: ANN001, ANN202
+    def connect(self, address):
         _guard(self, address)
         return _real_connect(self, address)
 
-    def connect_ex(self, address):  # noqa: ANN001, ANN202
+    def connect_ex(self, address):
         _guard(self, address)
         return _real_connect_ex(self, address)
 

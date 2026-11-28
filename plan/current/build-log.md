@@ -206,6 +206,13 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `pending` |
+- Library audit: no avoided library installed directly. `requests` arrives through `azure-core` and `msal`, both required by the approved `azure-identity`. da-brain code never imports it. `argparse` is standard library, not installed (2026-11-28T15:14:53Z).
+- P3 cycle 1: check lint (ruff, run with uvx because the stack declares no linter). Error: 12 findings. Root cause: unsorted imports, unused noqa, style rules in tests, and two deliberate broad catches. Fix: sorted imports, `Self` return type, `check=False`, `itertools.pairwise`, `ClassVar`, and a reasoned noqa that cites ADR-0004 on the two broad catches. Result: all checks pass, 252 tests pass (2026-11-28T15:14:53Z).
+- Rework: REQ-004: lint fixes in embedder.py and its tests (2026-11-28T15:14:53Z)
+- Rework: REQ-009: lint fixes in client.py and its tests (2026-11-28T15:14:53Z)
+- Typecheck: none declared in the stack. Skipped (2026-11-28T15:14:53Z).
+- Build: `uv build` made `da_brain-0.1.0` sdist and wheel (2026-11-28T15:14:53Z).
+- Archetype gates: none installed, exit 0 (2026-11-28T15:14:53Z).
 
 ## Summary (filled at ship, P4)
 

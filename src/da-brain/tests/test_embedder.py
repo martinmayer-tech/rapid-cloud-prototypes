@@ -7,11 +7,13 @@ unless ``DA_BRAIN_AZURE_ENDPOINT`` is set.
 
 from __future__ import annotations
 
+import itertools
 import math
 import os
 import subprocess
 import sys
 from types import SimpleNamespace
+from typing import ClassVar
 
 import azure.identity
 import openai
@@ -129,7 +131,7 @@ def test_req_004_chunk_text_long_text_overlaps_and_covers_every_word() -> None:
     assert len(chunks) > 1
     split = [c.split() for c in chunks]
     assert all(len(c) <= 100 for c in split)
-    for before, after in zip(split, split[1:], strict=False):
+    for before, after in itertools.pairwise(split):
         assert before[-20:] == after[:20]
     covered = {w for c in split for w in c}
     assert covered == set(text.split())
@@ -169,7 +171,7 @@ def test_req_004_chunk_text_rejects_non_positive_max_words() -> None:
 class FakeAzureClient:
     """Stands in for ``openai.AzureOpenAI``. It records calls and opens no socket."""
 
-    instances: list[FakeAzureClient] = []
+    instances: ClassVar[list[FakeAzureClient]] = []
 
     def __init__(self, **kwargs: object) -> None:
         self.kwargs = kwargs
