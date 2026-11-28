@@ -13,7 +13,7 @@ da-brain is a second brain for Claude. It stores requests, answers, and memories
 
 - Release 1 (feature 0000007) builds every element without a release tag.
 - Elements tagged "release 2" or "release 3" are later releases, shown for context only.
-- Release 1 calls no paid model. Release 2 decides how memories get captured. See "Memory capture options" below.
+- Release 1 calls one paid service: Azure OpenAI embeddings. Release 2 decides how memories get captured. See "Memory capture options" below.
 
 ## Level 1: System context
 
@@ -29,7 +29,7 @@ C4Context
   System_Ext(code, "Claude Code CLI", "Coding agent on the Mac")
   System_Ext(web, "claude.ai web and mobile", "Release 3, through a remote connector")
   System_Ext(obsidian, "Obsidian", "Markdown reader and editor")
-  System_Ext(hf, "Hugging Face", "Hosts the embedding model files")
+  System_Ext(aoai, "Azure OpenAI", "text-embedding-3-small")
 
   Rel(human, desktop, "Chats with")
   Rel(human, code, "Works with")
@@ -38,7 +38,7 @@ C4Context
   Rel(code, brain, "Searches, logs, saves", "MCP over stdio and hooks")
   Rel(web, brain, "Searches, logs, saves", "MCP over HTTPS, release 3")
   Rel(obsidian, brain, "Opens vault files")
-  Rel(brain, hf, "Downloads the model once", "HTTPS")
+  Rel(brain, aoai, "Embeds text", "HTTPS")
 ```
 
 ## Level 2: Containers
@@ -49,6 +49,7 @@ C4Container
 
   System_Ext(desktop, "Claude Desktop")
   System_Ext(code, "Claude Code CLI")
+  System_Ext(aoai, "Azure OpenAI", "text-embedding-3-small")
 
   System_Boundary(b, "da-brain") {
     Container(mcp, "MCP adapter", "Python, mcp SDK (FastMCP)", "One process for each Claude client. Exposes 3 tools and 1 resource. Starts the core if none runs.")
@@ -57,7 +58,6 @@ C4Container
     ContainerDb(db, "brain.db", "SQLite, WAL, FTS5, sqlite-vec", "Interactions, memories, keyword and vector indexes")
     ContainerDb(journal, "Write journal", "Files in ~/.da-brain/", "Queued writes not yet stored")
     ContainerDb(vault, "Vault", "Markdown with YAML frontmatter", "One file for each memory and major output")
-    ContainerDb(models, "Model cache", "ONNX files in ~/.da-brain/models/", "Embedding model")
   }
 
   Rel(desktop, mcp, "Starts and calls", "stdio")
@@ -68,7 +68,7 @@ C4Container
   Rel(core, journal, "Appends, then replays")
   Rel(core, db, "Reads and writes")
   Rel(core, vault, "Writes")
-  Rel(core, models, "Loads")
+  Rel(core, aoai, "Embeds text", "HTTPS")
 ```
 
 ## Level 3: Components of the core service
@@ -84,7 +84,7 @@ C4Component
     Component(api, "CRUD API", "Starlette routes", "Validates input. Reads go to search. Writes go to the queue and return 202 with a queue id.")
     Component(queue, "Write queue", "Journal and in-memory queue", "Journals each write before it acknowledges, and replays at start")
     Component(writer, "Single writer", "Thread", "Embeds, stores in one transaction, writes the vault, then clears the journal entry")
-    Component(embed, "Embedder", "fastembed, ONNX Runtime", "Text to 384-number vectors. Chunks long text. Stores the model name.")
+    Component(embed, "Embedder", "Embedder interface, openai SDK", "Calls Azure OpenAI. Chunks long text. Stores the model name. A fake backend serves the tests.")
     Component(search, "Hybrid search", "FTS5, sqlite-vec, rank fusion", "Merges keyword and vector ranks and adds citations")
     Component(store, "Storage interface", "sqlite3", "Schema, migrations, all SQL")
     Component(vaultw, "Vault writer", "python-frontmatter", "Writes and repairs vault files from the database")

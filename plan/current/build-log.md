@@ -66,6 +66,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (embedding): Q: Embedder interface, local English model first, chunking, model name stored, cache in `~/.da-brain/models/`? / A: Agreed, option 1.
 - P0 exchange (embedding host): Q: Which option for embeddings? / A: Option C, the cloud's own embedding service. Record A, B, and D as rejected alternatives in an ADR at P1.
 - P0 exchange (embedding scope): Q: C everywhere from release 1, or cloud only? / A: C everywhere from release 1. This replaces the local model agreed earlier.
+- P0 exchange (embedding provider): Q: Azure OpenAI or Amazon Bedrock? / A: Azure OpenAI. Release 3 hosts on Azure. New library: `openai`.
 
 ---
 

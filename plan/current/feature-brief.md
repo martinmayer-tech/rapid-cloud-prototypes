@@ -68,7 +68,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 | Framework | Official `mcp` SDK (FastMCP). Starlette and uvicorn for the core API, from the `mcp` dependency tree. |
 | Frontend | none |
 | Database | SQLite with FTS5 and `sqlite-vec` |
-| Embeddings | `Embedder` interface. Backend: the cloud's own embedding service (option C), provider pending. Long texts split into overlapping chunks. Each vector stores its model name. Tests use a fake embedder. |
+| Embeddings | `Embedder` interface. Backend: Azure OpenAI `text-embedding-3-small` (option C), through the official `openai` Python SDK. Endpoint, deployment, and key come from the environment. Long texts split into overlapping chunks. Each vector stores its model name. Tests use a fake embedder. |
 | ORM | none, plain `sqlite3` |
 | Testing | `pytest` |
 | IaC | none in this release |
@@ -106,17 +106,18 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 | Durability | 0 lost and 0 duplicated writes | A test queues 1,000 writes, stops the core with `SIGKILL` part-way, restarts it, and finds exactly 1,000 distinct rows |
 | Availability | Local process. Not applicable. | none |
 | Throughput | Single user | none |
-| Security | Data classed personal and confidential. Data folder mode `0700`, socket mode `0600`, no TCP port, no text in logs, data excluded from git. | Tests check modes and the absence of a TCP listener. Review checks logs and `.gitignore`. |
+| Security | Data classed personal and confidential. Text goes to Azure OpenAI for embedding only. Data folder mode `0700`, socket mode `0600`, no TCP port, no text in logs, data excluded from git. | Tests check modes and the absence of a TCP listener. Review checks logs and `.gitignore`. |
 
 ## Constraints and Assumptions
 
 ### Constraints
 - Runs on macOS with no Docker.
-- No paid service in this release.
+- One paid service: Azure OpenAI embeddings, estimated under $2 a month at heavy use.
 - No credentials in code, config, tests, or logs.
 
 ### Assumptions
 - One person uses one brain.
+- The human has an Azure subscription with access to Azure OpenAI and a `text-embedding-3-small` deployment.
 - The human runs the Claude Desktop check on a Mac after the release.
 
 ## Scenario Paths
@@ -127,7 +128,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 
 **First-run path:**
 
-> The first start creates the data folder, the database, the schema, and the vault. The embedding model downloads once and then works offline.
+> The first start creates the data folder, the database, the schema, and the vault. Embedding needs Azure OpenAI. Offline, rows store without vectors, keyword search works, and the writer fills the vectors once the service answers.
 
 **Error / sad path:**
 
@@ -154,7 +155,7 @@ Claude forgets each session's requests, answers, and decisions. The human wants 
 - [ ] AC-7: `brain://recent-context` returns the last 10 memories and the memories with category `project`.
 - [ ] AC-8: A smoke test starts the server over stdio as a subprocess, logs an interaction, and finds it with `search_brain`.
 - [ ] AC-9: Given a sample Claude Code hook payload, the hook script logs one interaction.
-- [ ] AC-10: The tests run with no network access. They use a fake embedder. One optional marked test uses the real model.
+- [ ] AC-10: The tests run with no network access. They use a fake embedder. One optional marked test calls Azure OpenAI when its settings exist.
 - [ ] AC-11: A GitHub Actions workflow runs the da-brain tests on every PR (checked in CI).
 - [ ] AC-12: After a failed embedding or a failed vault write, the next start fills the embedding and writes the vault file.
 - [ ] AC-13: With the writer busy, a write returns `202` and a queue id, then becomes searchable.
