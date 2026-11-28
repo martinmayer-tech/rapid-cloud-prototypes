@@ -86,14 +86,18 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-11-28T14:34:20Z` |
-| End | `pending` |
-| Wall clock | `pending` |
+| End | `2026-11-28T14:39:52Z` |
+| Wall clock | `6` |
 | Model tier | primary |
 | Skills loaded | ravintio-plan |
 | Agents spawned | `0` |
 | MCP calls | `0` |
-| Parallel task batches | `0` |
-| Notes | `none` |
+| Parallel task batches | `3` |
+| Notes | `Parallel batches ran as parallel tool calls, with no subagents` |
+
+- Consistency check: clean.
+- Gate: autonomous run, no stop.
+- Complete: P1 (2026-11-28T14:39:52Z)
 
 ---
 
