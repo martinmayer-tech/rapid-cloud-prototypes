@@ -121,6 +121,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Departure: each later code unit runs as one TDD track agent that writes the test, then the code, then refactors. The run skips the improvement loop. Reason: unit size and coherence across shared interfaces (2026-11-28T14:43:43Z).
 - Finding: `mcp` 2.3 renamed FastMCP to `MCPServer`, and `httpx` ships as `httpx2`. Both come from the approved `mcp` dependency (2026-11-28T14:43:43Z).
 - Tests run: REQ-010: tests/test_config.py (2026-11-28T14:43:43Z)
+- RED: U1 scaffold (content, 2026-11-28T14:43:53Z)
+- Design fix: `gate-write` reads only Component Paths entries that contain a slash, so `product.yml` became `./product.yml`. Same path, no change of scope (2026-11-28T14:44:04Z).
+- GREEN: U1 scaffold (content, 2026-11-28T14:44:24Z)
+- Done: U1 scaffold (content, inline, none, 2026-11-28T14:44:24Z)
+- Tests run: REQ-001: tests/test_repo_scaffold.py (2026-11-28T14:44:24Z)
+- Prose baseline: first baseline written with `plan/backlog/index.md` staged, so the pack's generated passive line counts as baseline. 7 files in the baseline (2026-11-28T14:44:24Z).
 
 ## Summary (filled at ship, P4)
 

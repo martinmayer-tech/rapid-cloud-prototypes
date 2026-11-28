@@ -51,7 +51,7 @@
 - src/da-brain/
 - docs/da-brain/
 - ravintio-overrides/instructions/
-- product.yml
+- ./product.yml
 - .github/workflows/
 - plan/state/
 
