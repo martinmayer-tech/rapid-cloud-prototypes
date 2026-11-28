@@ -15,7 +15,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Tool | `Claude Code (cloud session)` |
 | Primary model | `claude-opus-5-5` |
 | Cheaper model | `claude-haiku-5-5` |
-| Run speed | `pending` |
+| Run speed | `standard` |
 
 ---
 
@@ -76,6 +76,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Scope Lock complete. All four scenario paths captured. The human replied "Accept all" to the four labelled drafts.
 - Run mode: gated (2026-11-28T14:30:55Z)
 - Run mode: autonomous (2026-11-28T14:31:54Z). The human changed it from gated.
+- Run speed: standard (2026-11-28T14:32:08Z)
 
 ---
 
