@@ -18,7 +18,7 @@ As the human, I get a version check that ignores the vendored pack, and PR check
 ## Functional Requirements
 - `ravintio-zero/version-files.txt` drops the line `ravintio-zero/component.yml`. `ravintio-zero/component.yml` keeps `version: "0.152.0"`.
 - The `pull_request` trigger in `.github/workflows/ravintio.yml` lists `edited` beside its existing types.
-- The text of backlog entry 0000036 states the fix, so the pack source can adopt it.
+- The 0.2.0 changelog names the fix, so the pack source can adopt it (R-017).
 
 ## Acceptance Criteria
 - [ ] AC-1: Version check passes (brief AC-9)

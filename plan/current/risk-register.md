@@ -20,7 +20,7 @@ Release 1 risks R-001 to R-013 stay open as recorded in `plan/_archive/0000007-d
 | R-014 | compliance | Extraction sends every interaction to the Claude API a second time | high | medium | The run guide names the data flow. The hooks stay opt-in. | open |
 | R-015 | technical | Haiku returns duplicates or noise | medium | medium | Cosine 0.92 dedupe, a cap of 10 memories per interaction, and REQ-001 AC-2 | open |
 | R-016 | operational | The extractor misreads a credit error as a fatal error and marks it `failed` | medium | medium | REQ-002 AC-1 replays the exact 402 and 400 error bodies | open |
-| R-017 | operational | A pack setup refresh restores the `ravintio-zero/component.yml` line in `version-files.txt` | low | low | REQ-006 AC-1 runs in CI. Entry 0000036 carries the fix to the pack source. | open |
+| R-017 | operational | A pack setup refresh restores the `ravintio-zero/component.yml` line in `version-files.txt` | low | low | REQ-006 AC-1 runs in CI. The 0.2.0 changelog names the fix for the pack source. | open |
 | R-018 | operational | The release is about 9 points, over the 8-point budget | high | medium | The CLI (REQ-004) goes first if P2 overruns | open |
 | R-019 | security | The key leaks through a log line, an exception, or a test fixture | low | high | The key stays in memory. REQ-002 AC-3 greps logs for a sentinel. Tests use fake keys only. | open |
 | R-020 | technical | The upgrade damages a 0.1.0 brain | low | high | The core copies `brain.db.v1.bak` first. Version 2 applies in one transaction. REQ-007 AC-1 counts rows. | open |
