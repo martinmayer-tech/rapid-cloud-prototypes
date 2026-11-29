@@ -259,6 +259,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Finding: check 10 counts `src/da-brain/component.yml` as P2 work. The plan skill made P1 commit it at 14:38:56 (`01298e5`). P2 started at 14:40:13, and the log keeps that time (2026-11-29T09:50:11Z).
 - Resolved: build-log-check check 10 reports a late P2 start (2026-11-29T09:50:11Z, the human chose to note the false positive and ship. Upstream report filed as entry 0000034.)
 - Postmortem: plan/postmortems/2026-11-29-build-log-check-p1-manifest.md (2026-11-29T09:50:26Z)
+- Version: product 0.1.0 in `product.yml`, `docs/about.md`, and `src/da-brain/component.yml`. `version-files.mjs check` fails only on the vendored `ravintio-zero/component.yml` (0.152.0). The human chose to keep the pack version, fix the list in the next feature run, and file the item in Zero. Push to Zero was refused, so entry 0000036 holds the text (2026-11-29T10:17:45Z).
 
 ## Summary (filled at ship, P4)
 
