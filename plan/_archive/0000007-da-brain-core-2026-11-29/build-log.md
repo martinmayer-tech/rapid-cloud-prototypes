@@ -260,6 +260,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Resolved: build-log-check check 10 reports a late P2 start (2026-11-29T09:50:11Z, the human chose to note the false positive and ship. Upstream report filed as entry 0000034.)
 - Postmortem: plan/postmortems/2026-11-29-build-log-check-p1-manifest.md (2026-11-29T09:50:26Z)
 - Version: product 0.1.0 in `product.yml`, `docs/about.md`, and `src/da-brain/component.yml`. `version-files.mjs check` fails only on the vendored `ravintio-zero/component.yml` (0.152.0). The human chose to keep the pack version, fix the list in the next feature run, and file the item in Zero. Push to Zero was refused, so entry 0000036 holds the text (2026-11-29T10:17:45Z).
+- PR: #1 updated with the 0000007 title and body, through the GitHub MCP tools (2026-11-29T10:19:08Z).
+- CI: 8 check runs on PR #1. 4 skipped. 4 failed within 2 seconds with no runner assigned (`runner_id` 0), and their logs return 404. The jobs never ran, which points at GitHub Actions minutes, billing, or settings on the account. No CI duration marker, because no job ran (2026-11-29T10:19:08Z).
 
 ## Summary (filled at ship, P4)
 
