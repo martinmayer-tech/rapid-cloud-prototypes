@@ -44,6 +44,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Repo instructions: `ravintio-overrides/instructions/prototype-layout.md`.
 - Retrospective input: `plan/retrospectives/0000007-da-brain-core-2026-11-29.md`. Keep interface stubs first and verification by running. Change: batch independent P0 questions (0000035), declare a linter (0000032), trace risk mitigations to tests (0000033).
 - Skills inbox: empty.
+- P0 exchange (scope and decisions, one batch): Q: Scope, extractor trigger, key storage, CLI model? / A: Extractor, graph, CLI, both fixes, and ruff lint (0000032). About 9 points, over the 8-point budget. Extractor on every interaction. Key in the macOS Keychain. CLI on Claude Opus 5.5 (2026-11-29T19:38:03Z).
+- Backlog pickup: pulled in 0000004, 0000036, and 0000032, and the human's request for `edited` PR triggers. New dependencies approved by the human: `anthropic`, `ruff` (2026-11-29T19:38:03Z).
 
 ## Summary (filled at ship, P4)
 
