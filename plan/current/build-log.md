@@ -26,8 +26,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-11-29T19:34:57Z` |
-| End | `pending` |
-| Wall clock | `pending` |
+| End | `2026-11-29T21:36:37Z` |
+| Wall clock | `121` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -55,6 +55,22 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Scope Lock complete. All four scenario paths captured.
 - Run mode: autonomous (2026-11-29T19:53:36Z)
 - Run speed: standard (2026-11-29T19:53:36Z)
+- Design confirmed by the human: "Yes, I agree" (2026-11-29T21:36:37Z). Server-side refusal fallbacks stay on for the CLI.
+- Complete: P0 (2026-11-29T21:36:37Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-11-29T21:36:37Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `pending` |
 
 ## Summary (filled at ship, P4)
 

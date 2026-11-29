@@ -1,7 +1,7 @@
 ---
 title: "Feature Brief - da-brain memory capture"
 summary: "Release 2 of da-brain: a Haiku memory extractor, an entity graph, a CLI wrapper, lint, and two pipeline fixes."
-status: "draft"
+status: "approved"
 version: "0.2.0"
 ---
 # Feature Brief - da-brain memory capture

@@ -93,4 +93,4 @@ None
 `ravintio-overrides/instructions/prototype-layout.md`: code in `src/{id}/`, docs in `docs/{id}/`, migration proposals in `docs/{id}/migrations/`.
 
 ## Confirmation
-Human confirmed this design before proceeding: no // Date and Time confirmed: pending
+Human confirmed this design before proceeding: yes // Date and Time confirmed: 29 NOV 2026 @ 09:36 PM UTC
