@@ -6,16 +6,21 @@ version: "0.1.0"
 status: "active"
 type: "component-pack"
 domain: "personal-knowledge"
-summary: "A local second brain that stores and searches Claude requests, answers, and memories over MCP."
-systemContext: "Claude Desktop and Claude Code start an MCP adapter, which calls the da-brain core service on a Unix socket. The core owns a SQLite brain and a Markdown vault on the human's Mac, and embeds text with Azure OpenAI."
+summary: "A local second brain that stores Claude requests and answers, extracts memories and an entity graph, and serves them over MCP and a CLI."
+systemContext: "Claude Desktop and Claude Code start an MCP adapter, which calls the da-brain core service on a Unix socket. The core owns a SQLite brain and a Markdown vault on the human's Mac, and embeds text with Azure OpenAI. From release 0.2.0 the core extracts memories with Claude Haiku 5.5, and the da-brain CLI answers questions with Claude Opus 5.5."
 
 purpose:
   responsibleFor:
     - "Storing memories and request and answer pairs"
     - "Hybrid keyword and vector search with citations"
     - "Mirroring memories to an Obsidian-readable Markdown vault"
+    - "Extracting memories, entities, and relations from interactions in the background (0000037)"
+    - "Expanding search through shared entities (0000037)"
+    - "Answering terminal questions with brain context through the da-brain CLI (0000037)"
   notResponsibleFor:
-    - "Extracting memories with a model (release 2)"
+    - "Updating or deleting memories (entry 0000022)"
+    - "Re-extracting an interaction marked failed"
+    - "Holding or storing the Claude API key outside the macOS Keychain"
     - "Remote access or multi-user auth (release 3)"
     - "Backup and restore (entry 0000012)"
     - "Syncing vault edits back into the database"
@@ -25,11 +30,14 @@ responsibilities:
   - "Serve the core API on a Unix socket and queue writes through one writer (ADR-0003)"
   - "Expose save_memory, log_interaction, search_brain, and brain://recent-context over MCP"
   - "Log each Claude Code turn through the hook client"
+  - "Run the extractor thread and pause it on a missing key or a credit error (ADR-0008, ADR-0009)"
+  - "Own the entity graph tables in brain.db (ADR-0010)"
 
 exceptions:
   - "Never open a TCP port in release 1"
   - "Never log request or output text"
   - "Never store an API key"
+  - "Never spend beyond the Claude Max API credit: pause on a credit error and try once an hour"
 
 stack:
   language: "python"
@@ -61,6 +69,9 @@ contract:
     - name: "da-brain-hook"
       type: "cli"
       description: "Claude Code hook payload on stdin"
+    - name: "da-brain"
+      type: "cli"
+      description: "ask QUESTION and status subcommands (0000037)"
   outputs:
     - name: "brain://recent-context"
       type: "mcp-resource"
@@ -71,6 +82,9 @@ contract:
   consumedBy: []
   consumes:
     - "Azure OpenAI text-embedding-3-small"
+    - "Claude API claude-haiku-5-5 (extraction)"
+    - "Claude API claude-opus-5-5 (da-brain ask)"
+    - "macOS Keychain through the security command"
   breakingChangePolicy: "requires-adr"
 
 data:
@@ -89,8 +103,9 @@ data:
 scope:
   inScope:
     - "REQ-002 to REQ-010 of feature 0000007"
+    - "REQ-001 to REQ-007 of feature 0000037"
   outOfScope:
-    - "Memory extraction, entity graph, and CLI wrapper (release 2)"
+    - "Medium security findings (entries 0000026 to 0000028)"
     - "Cloud hosting (release 3)"
     - "Updating or deleting a memory (entry 0000022)"
   deferred:
@@ -102,6 +117,10 @@ risk:
     - "R-001 sqlite-vec extension loading"
     - "R-002 duplicate writes on replay"
     - "R-004 Azure OpenAI unreachable"
+    - "R-014 Extraction sends each interaction to the Claude API"
+    - "R-016 A credit error read as fatal"
+    - "R-019 Key leak through logs or errors"
+    - "R-020 Upgrade damages a 0.1.0 brain"
 
 quality:
   # The numbers count tests by file, not a coverage percentage. 254 tests in all.
