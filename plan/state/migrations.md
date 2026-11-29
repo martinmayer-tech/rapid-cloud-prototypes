@@ -14,3 +14,4 @@ The pack version is the version when the migrator wrote the row.
 | retroactive-release-tags | done | 0.152.0 |
 | 0006 | done | 0.152.0 |
 | 0007 | not applicable | 0.152.0 |
+| 0009 | not applicable | 0.152.0 |

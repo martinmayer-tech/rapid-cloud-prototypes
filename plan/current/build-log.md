@@ -1,0 +1,60 @@
+---
+title: "Build Log - 0000037-da-brain-memory-capture"
+summary: "Working record of the pipeline run, maintained by the orchestrator."
+---
+# Build Log - 0000037-da-brain-memory-capture
+
+> Created at discovery (P0). Appended by the orchestrator at each phase boundary. Survives session changes.
+
+## Header
+
+| Field | Value |
+|-------|-------|
+| Feature ID | `0000037-da-brain-memory-capture` |
+| Pipeline start | `2026-11-29T19:34:57Z` |
+| Tool | `Claude Code (cloud session)` |
+| Primary model | `claude-opus-5-5` |
+| Cheaper model | `claude-haiku-5-5` |
+| Run speed | `pending` |
+
+---
+
+## Phase Log
+
+### P0: Discovery
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-11-29T19:34:57Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `Release 2 of da-brain` |
+
+- Context reset: skipped. The human asked to start release 2 at once in this session.
+- Pre-flight: branch `ccr-b64a82d8-xkm91c`, required by the cloud session. Its tree matches `main` at `ebfec9f` (v0.1.0).
+- Baseline run: started `2026-11-29T19:34:39Z` on a clean clone. Output saved outside the repo.
+- Migration 0007: not applicable. Migration 0009: not applicable, because ADRs already live in `docs/adr/` and this repo is not the pack source. Ledger row added.
+- Adoption mode: Standard Iterative. Signal: `plan/_archive/` holds 0000007 and `docs/about.md` exists. Assumed as the only signal.
+- Version: last known 0.1.0 from `docs/about.md` and `product.yml`. Default bump minor, so 0.2.0.
+- Repo instructions: `ravintio-overrides/instructions/prototype-layout.md`.
+- Retrospective input: `plan/retrospectives/0000007-da-brain-core-2026-11-29.md`. Keep interface stubs first and verification by running. Change: batch independent P0 questions (0000035), declare a linter (0000032), trace risk mitigations to tests (0000033).
+- Skills inbox: empty.
+
+## Summary (filled at ship, P4)
+
+| Metric | Value |
+|--------|-------|
+| Total phases completed | `pending` |
+| Total wall clock | `pending` |
+| Total agents spawned | `pending` |
+| Total MCP calls | `pending` |
+| Phases using parallelism | `pending` |
+| Primary tier agent calls | `pending` |
+| Cheaper tier agent calls | `pending` |
+| Self-corrections | `pending` |
+| Phases skipped | `pending` |
