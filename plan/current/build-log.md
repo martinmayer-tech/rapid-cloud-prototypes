@@ -71,6 +71,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `pending` |
+- Baseline recorded: plan/current/baseline-failures.md from the clean-clone run started at P0 (2026-11-29T21:36:46Z).
+- Pause point: the human asked to clear context after P0. P1 has an open block and no artefacts yet. Resume continues P1 in autonomous mode (2026-11-29T21:36:46Z).
 
 ## Summary (filled at ship, P4)
 
