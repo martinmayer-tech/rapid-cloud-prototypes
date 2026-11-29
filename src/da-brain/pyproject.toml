@@ -1,0 +1,39 @@
+[project]
+name = "da-brain"
+version = "0.1.0"
+description = "A local second brain for Claude: stores and searches requests, answers, and memories over MCP."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "azure-identity~=1.27.0",
+    "mcp~=2.3.0",
+    "openai~=3.60.0",
+    "python-frontmatter~=1.3.0",
+    "sqlite-vec~=0.1.9",
+]
+
+[project.scripts]
+da-brain-core = "da_brain.core:main"
+da-brain-mcp = "da_brain.mcp_server:main"
+da-brain-hook = "da_brain.hook:main"
+
+[dependency-groups]
+dev = [
+    "pytest~=9.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "da_brain"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "azure: calls Azure OpenAI. Skips unless DA_BRAIN_AZURE_ENDPOINT is set.",
+    "slow: takes more than a few seconds.",
+]
+addopts = "-ra"

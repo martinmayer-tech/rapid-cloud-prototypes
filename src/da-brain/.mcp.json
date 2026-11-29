@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "da-brain": {
+      "command": "uv",
+      "args": ["run", "--directory", ".", "da-brain-mcp"]
+    }
+  }
+}
