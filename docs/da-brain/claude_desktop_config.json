@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "da-brain": {
+      "command": "/ABSOLUTE/PATH/TO/uv",
+      "args": [
+        "run",
+        "--directory",
+        "/ABSOLUTE/PATH/TO/rapid-cloud-prototypes/src/da-brain",
+        "da-brain-mcp"
+      ],
+      "env": {
+        "DA_BRAIN_AZURE_ENDPOINT": "https://YOUR-RESOURCE-NAME.openai.azure.com/",
+        "DA_BRAIN_AZURE_DEPLOYMENT": "YOUR-DEPLOYMENT-NAME"
+      }
+    }
+  }
+}

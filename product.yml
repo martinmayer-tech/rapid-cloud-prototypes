@@ -1,0 +1,17 @@
+# product.yml: product-level version manifest.
+#
+# This repo holds rapid prototypes. Each prototype is one component with
+# code in src/{id}/ and docs in docs/{id}/. See
+# ravintio-overrides/instructions/prototype-layout.md.
+
+id: "rapid-cloud-prototypes"
+name: "Rapid cloud prototypes"
+version: "0.1.0"
+feature: "0000007-da-brain-core"
+
+# The release version is the highest component version, read at ship (P4).
+versionPolicy: "max-component-version"
+
+components:
+  - id: "da-brain"
+    path: "src/da-brain/component.yml"
