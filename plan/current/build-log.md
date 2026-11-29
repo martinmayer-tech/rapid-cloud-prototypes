@@ -241,6 +241,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Gate: autonomous run, no stop. Evidence in `plan/current/acceptance-evidence.md`.
 - Complete: P3 (2026-11-29T09:47:06Z)
 
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-11-29T09:47:23Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship, ravintio-retrospective |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `pending` |
+
 ## Summary (filled at ship, P4)
 
 | Metric | Value |
