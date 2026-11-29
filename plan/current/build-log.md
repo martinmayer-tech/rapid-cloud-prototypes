@@ -246,25 +246,29 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-11-29T09:47:23Z` |
-| End | `pending` |
-| Wall clock | `pending` |
+| End | `2026-11-29T09:47:50Z` |
+| Wall clock | `0` |
 | Model tier | primary |
 | Skills loaded | ravintio-ship, ravintio-retrospective |
 | Agents spawned | `0` |
-| MCP calls | `0` |
+| MCP calls | `1` |
 | Parallel task batches | `0` |
-| Notes | `pending` |
+| Notes | `PR raised through the GitHub MCP tools, because gh has no valid token here` |
+- Complete: P4 (2026-11-29T09:48:09Z)
+- Blocked: build-log-check check 10 reports a late P2 start (2026-11-29T09:50:11Z)
+- Finding: check 10 counts `src/da-brain/component.yml` as P2 work. The plan skill made P1 commit it at 14:38:56 (`01298e5`). P2 started at 14:40:13, and the log keeps that time (2026-11-29T09:50:11Z).
+- Resolved: build-log-check check 10 reports a late P2 start (2026-11-29T09:50:11Z, the human chose to note the false positive and ship. Upstream report filed as entry 0000034.)
 
 ## Summary (filled at ship, P4)
 
 | Metric | Value |
 |--------|-------|
-| Total phases completed | `pending` |
-| Total wall clock | `pending` |
-| Total agents spawned | `pending` |
-| Total MCP calls | `pending` |
-| Phases using parallelism | `pending` |
-| Primary tier agent calls | `pending` |
-| Cheaper tier agent calls | `pending` |
-| Self-corrections | `pending` |
-| Phases skipped | `pending` |
+| Total phases completed | `5` |
+| Total wall clock | `3237` |
+| Total agents spawned | `11` |
+| Total MCP calls | `4` |
+| Phases using parallelism | `3 (P1, P2, P3)` |
+| Primary tier agent calls | `11` |
+| Cheaper tier agent calls | `0` |
+| Self-corrections | `4 (P3 cycles 1 to 4)` |
+| Phases skipped | `none` |
