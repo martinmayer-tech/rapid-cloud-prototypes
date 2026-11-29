@@ -13,16 +13,19 @@ summary: "P3 results for the autonomous run: checks, security, execution, and do
 | Lint (ruff) | Pass after cycle 1. Two deliberate broad catches keep a reasoned `noqa` that cites ADR-0004 (`src/da-brain/da_brain/embedder.py`). |
 | Typecheck | Skipped. The stack declares none. |
 | Tests (da-brain) | 255 passed, 1 skipped. The skipped test needs real Azure settings. |
-| Tests (pack suite, clean clone) | 1 new failure, `test-0000493-req-004-handoff-text.sh`, awaiting a human decision. All other failures match the baseline. The wording suite passes after cycle 4. |
+| Tests (pack suite, clean clone) | 0 new failures, 78 inherited. The human accepted `test-0000493-req-004-handoff-text.sh` as inherited, a pack defect filed as entry 0000031. 28 PowerShell suites skipped, `pwsh` not found. |
 | Build | Pass. `uv build` makes the sdist and the wheel. |
 | Archetype gates | Pass. None installed. |
 | CI | Runs on the pull request through `.github/workflows/da-brain.yml`. |
 
-Self-correction cycles: 3.
+Self-correction cycles: 4.
 
 1. Lint findings fixed.
 2. The MCP adapter's stderr held search text, from the `httpx2` INFO log. Fixed in `src/da-brain/da_brain/client.py`.
 3. A missing fallback log line (risk R-001) and a core start that a module in the caller's folder could shadow (finding S-009). Fixed in `src/da-brain/da_brain/storage.py` and `src/da-brain/da_brain/client.py`.
+4. The pack wording suite flagged the template key `stack.framework` in `src/da-brain/component.yml`. The manifest now uses `api`.
+
+One stop: a new failing pack suite. The human accepted it as inherited. Postmortems: `plan/postmortems/2026-11-29-pack-handoff-suite-product-yml.md` and `plan/postmortems/2026-11-29-p3-rework-lint-and-log-hygiene.md`.
 
 ## Security
 
