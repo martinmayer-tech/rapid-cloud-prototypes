@@ -3,7 +3,7 @@
 **Component:** da-brain
 **Feature:** 0000007-da-brain-core
 
-The authoritative scope is `plan/current/scope.md`. This file states what the code delivers.
+The authoritative scope is `plan/_archive/0000007-da-brain-core-2026-11-29/scope.md`. This file states what the code delivers.
 
 ## Delivered
 

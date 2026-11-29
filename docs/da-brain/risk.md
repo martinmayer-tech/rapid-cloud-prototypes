@@ -4,7 +4,7 @@
 **Feature:** 0000007-da-brain-core
 **Overall level:** medium
 
-The full register is `plan/current/risk-register.md`. This table records how each risk stands in the code.
+The full register is `plan/_archive/0000007-da-brain-core-2026-11-29/risk-register.md`. This table records how each risk stands in the code.
 
 | ID | Risk | Status in the code |
 |----|------|--------------------|

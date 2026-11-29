@@ -1,7 +1,7 @@
 ---
 title: "ADR 0002: da-brain data ownership"
 summary: "The da-brain core service is the only owner and writer of brain.db, the journal, and the vault."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.1.0"
 ---

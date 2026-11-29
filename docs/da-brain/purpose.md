@@ -41,7 +41,7 @@ Only the core writes `brain.db`, `journal/`, and `vault/` (ADR-0002). The adapte
 
 ## Data and cost
 
-All data sits in `~/.da-brain/`, or in the folder that `DA_BRAIN_HOME` names. Only Azure OpenAI receives text, for embedding. The estimated cost is under $2 a month at heavy use (`plan/current/cost-model.md`).
+All data sits in `~/.da-brain/`, or in the folder that `DA_BRAIN_HOME` names. Only Azure OpenAI receives text, for embedding. The estimated cost is under $2 a month at heavy use (`plan/_archive/0000007-da-brain-core-2026-11-29/cost-model.md`).
 
 ## Related documents
 

@@ -1,7 +1,7 @@
 ---
 title: "ADR 0006: prototype repo layout"
 summary: "Each prototype keeps code in src/{id}/ and docs in docs/{id}/, with migration proposals in docs/{id}/migrations/."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.1.0"
 ---

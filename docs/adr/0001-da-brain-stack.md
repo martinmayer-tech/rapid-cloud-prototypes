@@ -1,7 +1,7 @@
 ---
 title: "ADR 0001: da-brain stack"
 summary: "da-brain uses Python with uv, SQLite with FTS5 and sqlite-vec, and the official MCP SDK, and rejects a graph database."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.1.0"
 ---
@@ -15,7 +15,7 @@ version: "0.1.0"
 
 ## Context
 
-da-brain is a local-first second brain for Claude. It must run on a Mac with no Docker and no paid database. It must also move to a cloud container in release 3. The confirmed design in `plan/current/design.md` declares the stack. The human asked whether a graph database fits better than SQLite.
+da-brain is a local-first second brain for Claude. It must run on a Mac with no Docker and no paid database. It must also move to a cloud container in release 3. The confirmed design in `plan/_archive/0000007-da-brain-core-2026-11-29/design.md` declares the stack. The human asked whether a graph database fits better than SQLite.
 
 ## Decision
 

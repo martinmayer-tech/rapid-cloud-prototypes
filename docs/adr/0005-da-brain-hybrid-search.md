@@ -1,7 +1,7 @@
 ---
 title: "ADR 0005: da-brain hybrid search by rank fusion"
 summary: "da-brain merges FTS5 and sqlite-vec ranks with reciprocal rank fusion at k = 60."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.1.0"
 ---

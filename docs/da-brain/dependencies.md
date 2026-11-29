@@ -44,7 +44,7 @@ SQLite comes from Python's `sqlite3` module with FTS5. The core uses `fcntl` for
 |---------|-----|------|-------------------|
 | Azure OpenAI, model `text-embedding-3-small` | Embeds each chunk and each search query. Vectors have 1,536 numbers. | Entra ID. No API key exists. The human needs the role "Cognitive Services OpenAI User" on the resource. | Rows store without vectors. Search falls back to keywords. The writer fills the vectors later. |
 
-The embedder calls the API version `2024-10-21`. The cost model is in `plan/current/cost-model.md`.
+The embedder calls the API version `2024-10-21`. The cost model is in `plan/_archive/0000007-da-brain-core-2026-11-29/cost-model.md`.
 
 ## Tools
 

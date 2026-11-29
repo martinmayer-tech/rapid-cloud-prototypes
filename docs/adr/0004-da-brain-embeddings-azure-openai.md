@@ -1,7 +1,7 @@
 ---
 title: "ADR 0004: da-brain embeddings on Azure OpenAI"
 summary: "da-brain embeds text with Azure OpenAI text-embedding-3-small everywhere, signed in with Entra ID, behind an embedder interface."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.1.0"
 ---

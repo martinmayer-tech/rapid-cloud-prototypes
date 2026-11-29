@@ -1,7 +1,7 @@
 ---
 title: "ADR 0003: da-brain core API and write queue"
 summary: "The core serves HTTP on a Unix socket and journals each write before it returns 202, with one writer thread."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.1.0"
 ---
