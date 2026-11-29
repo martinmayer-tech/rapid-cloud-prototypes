@@ -63,16 +63,24 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-11-29T21:36:37Z` |
-| End | `pending` |
-| Wall clock | `pending` |
+| End | `2026-11-29T21:45:01Z` |
+| Wall clock | `8` |
 | Model tier | primary |
-| Skills loaded | ravintio-plan |
+| Skills loaded | ravintio-plan, claude-api |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
-| Notes | `pending` |
+| Notes | `Q-001 open on the version-files pack suites` |
 - Baseline recorded: plan/current/baseline-failures.md from the clean-clone run started at P0 (2026-11-29T21:36:46Z).
 - Pause point: the human asked to clear context after P0. P1 has an open block and no artefacts yet. Resume continues P1 in autonomous mode (2026-11-29T21:36:46Z).
+- Resume: the agent resumed P1 after the context clear. Migrations 0007 and 0009 stay not applicable.
+- Artefacts: story map, REQ-001 to REQ-007, scope, risk register, glossary, ADR-0007 to ADR-0011, OpenAPI 0.2.0, cost model, operational model, data contract M-002, and manifest updates.
+- Story map gap: the upgrade step became US-007 and REQ-007. Re-extraction of a `failed` interaction went out of scope.
+- Deviation: backlog entry 0000036 left the backlog at P0, so REQ-006 routes the pack fix note to the 0.2.0 changelog.
+- Deviation: `da-brain status` reads counts from `GET /v1/health` (ADR-0011). The design named no route.
+- Test impact: removing `ravintio-zero/component.yml` from `version-files.txt` fails `test-0000378-req-001-version-files.sh` and `test-0000420-req-001-optional-version-files.sh`. Both pass at base. Q-001 asks the human.
+- Consistency check: clean (2026-11-29T21:45:01Z).
+- Complete: P1 (2026-11-29T21:45:01Z)
 
 ## Summary (filled at ship, P4)
 
