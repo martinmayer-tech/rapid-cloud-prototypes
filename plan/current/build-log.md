@@ -258,6 +258,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Blocked: build-log-check check 10 reports a late P2 start (2026-11-29T09:50:11Z)
 - Finding: check 10 counts `src/da-brain/component.yml` as P2 work. The plan skill made P1 commit it at 14:38:56 (`01298e5`). P2 started at 14:40:13, and the log keeps that time (2026-11-29T09:50:11Z).
 - Resolved: build-log-check check 10 reports a late P2 start (2026-11-29T09:50:11Z, the human chose to note the false positive and ship. Upstream report filed as entry 0000034.)
+- Postmortem: plan/postmortems/2026-11-29-build-log-check-p1-manifest.md (2026-11-29T09:50:26Z)
 
 ## Summary (filled at ship, P4)
 
