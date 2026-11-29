@@ -81,3 +81,7 @@ Breaches: 2. The gate reports and does not block. Counts come from marker lines 
 | content | inline | 1 | 0 |
 | docs | primary | 1 | 0 |
 | unclassified | unclassified | 0 | 5 |
+
+## Retrospective
+
+Retrospective: plan/retrospectives/0000007-da-brain-core-2026-11-29.md
