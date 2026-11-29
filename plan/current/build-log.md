@@ -235,6 +235,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Finding: `test-0000493` finds the repo root by `product.yml`. This repo now has one, so the suite compares `src/ravintio-zero/` with `ravintio-zero/`. Only the installed tree exists here. The fix needs a pack edit, outside the design's Component Paths (2026-11-28T15:26:58Z).
 - Blocked: new failing pack suite test-0000493-req-004-handoff-text.sh needs a pack edit outside scope (2026-11-28T15:26:58Z)
 - Resolved: new failing pack suite test-0000493-req-004-handoff-text.sh needs a pack edit outside scope (2026-11-29T09:32:43Z, the human accepted it as inherited. Added to baseline-failures.md. Upstream report filed as entry 0000031.)
+- Postmortem: plan/postmortems/2026-11-29-pack-handoff-suite-product-yml.md (2026-11-29T09:33:36Z)
+- Postmortem: plan/postmortems/2026-11-29-p3-rework-lint-and-log-hygiene.md REQ-004, REQ-009 (2026-11-29T09:33:36Z)
 
 ## Summary (filled at ship, P4)
 
