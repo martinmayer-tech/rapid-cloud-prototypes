@@ -79,3 +79,4 @@ Suites that fail on the base commit. P3 reports these as inherited and stops onl
 - `test-0000583-req-001-private-step-temp.sh`
 - `regression/test-0000005-pack-governance.sh`
 - `regression/test-0000034-req-003-atomic-settings-writes.sh`
+- `test-0000493-req-004-handoff-text.sh`

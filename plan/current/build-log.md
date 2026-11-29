@@ -234,6 +234,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P3 cycle 4: check pack wording allowlist. Error: `src/da-brain/component.yml:37` holds the word the suite bans. Root cause: the pack template's `stack.framework` key. Fix: the manifest records Starlette under `api`. Result: both wording suites pass (2026-11-28T15:26:58Z).
 - Finding: `test-0000493` finds the repo root by `product.yml`. This repo now has one, so the suite compares `src/ravintio-zero/` with `ravintio-zero/`. Only the installed tree exists here. The fix needs a pack edit, outside the design's Component Paths (2026-11-28T15:26:58Z).
 - Blocked: new failing pack suite test-0000493-req-004-handoff-text.sh needs a pack edit outside scope (2026-11-28T15:26:58Z)
+- Resolved: new failing pack suite test-0000493-req-004-handoff-text.sh needs a pack edit outside scope (2026-11-29T09:32:43Z, the human accepted it as inherited. Added to baseline-failures.md. Upstream report filed as entry 0000031.)
 
 ## Summary (filled at ship, P4)
 
