@@ -1,7 +1,7 @@
 ---
 title: "Migration proposal: schema v2, extraction status and entity graph"
 summary: "Additive change from schema version 1 to 2 for da-brain release 2."
-status: "proposed"
+status: "approved"
 ---
 # Migration proposal: schema v2, extraction status and entity graph
 
@@ -67,4 +67,4 @@ Restore `brain.db` from a copy taken before the upgrade. The core takes that cop
 
 ## Approval
 
-Status: proposed. Awaiting the human's approval.
+Status: approved by the human on 2026-11-29 in P0 of 0000037.

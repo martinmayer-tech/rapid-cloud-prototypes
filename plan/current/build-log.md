@@ -15,7 +15,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Tool | `Claude Code (cloud session)` |
 | Primary model | `claude-opus-5-5` |
 | Cheaper model | `claude-haiku-5-5` |
-| Run speed | `pending` |
+| Run speed | `standard` |
 
 ---
 
@@ -46,6 +46,15 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Skills inbox: empty.
 - P0 exchange (scope and decisions, one batch): Q: Scope, extractor trigger, key storage, CLI model? / A: Extractor, graph, CLI, both fixes, and ruff lint (0000032). About 9 points, over the 8-point budget. Extractor on every interaction. Key in the macOS Keychain. CLI on Claude Opus 5.5 (2026-11-29T19:38:03Z).
 - Backlog pickup: pulled in 0000004, 0000036, and 0000032, and the human's request for `edited` PR triggers. New dependencies approved by the human: `anthropic`, `ruff` (2026-11-29T19:38:03Z).
+- P0 exchange (acceptance criteria): Q: Do AC-1 to AC-12 hold? / A: Agree to all 12 (2026-11-29T19:53:36Z).
+- P0 exchange (schema): Q: Approve schema v2, additive? / A: Approve. Proposal status set to approved (2026-11-29T19:53:36Z).
+- Scope Lock (happy path): Claude logs a turn, Haiku extracts in the background, expanded search finds linked memories, and the CLI answers with context. [source: draft-accepted]
+- Scope Lock (first-run path): the core backs up a 0.1.0 brain, upgrades it to schema 2, and marks old interactions pending. [source: draft-accepted]
+- Scope Lock (error path): with no key or no credit, extraction pauses, storage and search work, it retries hourly, and the CLI exits non-zero. [source: draft-accepted]
+- Scope Lock (cross-session continuity): pending status drives extraction after a crash, and memories go through the journal, so each lands once. [source: draft-accepted]
+- Scope Lock complete. All four scenario paths captured.
+- Run mode: autonomous (2026-11-29T19:53:36Z)
+- Run speed: standard (2026-11-29T19:53:36Z)
 
 ## Summary (filled at ship, P4)
 
