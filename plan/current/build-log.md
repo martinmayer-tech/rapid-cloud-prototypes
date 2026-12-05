@@ -164,6 +164,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Deferred: expansion gets no room when direct hits fill the limit. Filed as backlog 0000042. (2026-12-05T11:05:19Z)
 - Improve: U5, U6, U8 cycle 1: four fix commits (66a5edf, 20a8f6c, 3fa8b5f, bcc15f1) (2026-12-05T11:09:05Z)
 - Tests run: REQ-001, REQ-002, REQ-003, REQ-004: tests/test_extractor.py, tests/test_extraction_durability.py, tests/test_cli.py, tests/test_search_expand.py, tests/test_storage.py, tests/test_keys.py, 218 passed (2026-12-05T11:09:05Z)
+- Done: U7 (code, primary, high, 2026-12-05T11:09:56Z)
+- Rework: REQ-009: the release 1 health test expected the old body. It now expects the `extraction` counts (2026-12-05T11:09:56Z)
+- Tests run: REQ-001, REQ-003, REQ-009: tests/test_core_v2.py, tests/test_core.py, tests/test_durability.py, tests/test_config.py, 76 passed (2026-12-05T11:09:56Z)
 
 ## Summary (filled at ship, P4)
 

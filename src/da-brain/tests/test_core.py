@@ -433,7 +433,12 @@ def test_req_009_health_reports_schema_and_pending_writes(stack: Stack) -> None:
 
     body = stack.client.get("/v1/health").json()
 
-    assert body == {"status": "ok", "schema_version": stack.storage.schema_version(), "pending_writes": 1}
+    assert body == {
+        "status": "ok",
+        "schema_version": stack.storage.schema_version(),
+        "pending_writes": 1,
+        "extraction": {"pending": 0, "done": 0, "paused": 0, "failed": 0},
+    }
 
 
 def test_req_004_search_route_passes_query_and_limit(stack: Stack, monkeypatch: pytest.MonkeyPatch) -> None:
