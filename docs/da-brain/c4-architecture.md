@@ -1,19 +1,20 @@
 ---
 title: "da-brain C4 architecture"
-summary: "Context, container, and component views of da-brain, with release 1 in scope and later releases marked."
+summary: "Context, container, and component views of da-brain release 0.2.0, with the extractor, the CLI, the Claude API, and the Keychain."
 status: "active"
 ---
 # da-brain C4 architecture
 
-> Status: matches the code of feature 0000007-da-brain-core.
+> Status: matches the code of features 0000007-da-brain-core and 0000037-da-brain-memory-capture.
 
 da-brain is a second brain for Claude. It stores requests, answers, and memories on the human's machine, and Claude searches them through MCP.
 
 **Legend:**
 
-- Release 1 (feature 0000007) builds every element without a release tag.
-- Elements tagged "release 2" or "release 3" are later releases, shown for context only.
-- Release 1 calls one paid service: Azure OpenAI embeddings. Release 2 decides how memories get captured. See "Memory capture options" below for the two candidates.
+- Release 0.1.0 (feature 0000007) built the core, the adapter, and the hook client.
+- Release 0.2.0 (feature 0000037) adds the extractor thread, the entity graph, the CLI, the Claude API, and the Keychain.
+- Elements tagged "release 3" are later releases, shown for context only.
+- Two paid services receive text: Azure OpenAI for embeddings, and the Claude API for extraction and CLI answers.
 
 ## Level 1: System context
 
@@ -30,7 +31,10 @@ C4Context
   System_Ext(web, "claude.ai web and mobile", "Release 3, through a remote connector")
   System_Ext(obsidian, "Obsidian", "Markdown reader and editor")
   System_Ext(aoai, "Azure OpenAI", "text-embedding-3-small")
+  System_Ext(claudeapi, "Claude API", "Haiku 5.5 extracts memories. Opus 5.5 answers CLI questions.")
+  System_Ext(keychain, "macOS Keychain", "Holds the Claude API key")
 
+  Rel(human, brain, "Asks questions with da-brain ask")
   Rel(human, desktop, "Chats with")
   Rel(human, code, "Works with")
   Rel(human, obsidian, "Reads memories in")
@@ -39,6 +43,8 @@ C4Context
   Rel(web, brain, "Searches, logs, saves", "MCP over HTTPS, release 3")
   Rel(obsidian, brain, "Opens vault files")
   Rel(brain, aoai, "Embeds text", "HTTPS")
+  Rel(brain, claudeapi, "Extracts memories, answers questions", "HTTPS")
+  Rel(brain, keychain, "Reads the key", "security command")
 ```
 
 ## Level 2: Containers
@@ -50,12 +56,16 @@ C4Container
   System_Ext(desktop, "Claude Desktop")
   System_Ext(code, "Claude Code CLI")
   System_Ext(aoai, "Azure OpenAI", "text-embedding-3-small")
+  System_Ext(claudeapi, "Claude API", "claude-haiku-5-5 and claude-opus-5-5")
+  System_Ext(keychain, "macOS Keychain", "Service da-brain, account anthropic")
+  Person(human, "Human", "Runs da-brain ask in a terminal")
 
   System_Boundary(b, "da-brain") {
     Container(mcp, "MCP adapter", "Python, mcp SDK (MCPServer), da-brain-mcp", "One process for each Claude client. Exposes 3 tools and 1 resource. Starts the core if none runs.")
     Container(hook, "Hook client", "Python script, da-brain-hook", "Called by Claude Code UserPromptSubmit and Stop hooks. Logs each turn and always exits 0.")
-    Container(core, "Core service", "Python, Starlette, uvicorn, da-brain-core", "The only owner of the data. Core API, write queue, writer.")
-    ContainerDb(db, "brain.db", "SQLite, WAL, FTS5, sqlite-vec", "Interactions, memories, keyword and vector indexes")
+    Container(cli, "CLI", "Python, argparse, anthropic SDK, da-brain", "ask searches the brain and calls Opus 5.5. status shows the extraction counts. One process for each command.")
+    Container(core, "Core service", "Python, Starlette, uvicorn, da-brain-core", "The only owner of the data. Core API, write queue, writer, and the extractor thread.")
+    ContainerDb(db, "brain.db", "SQLite, WAL, FTS5, sqlite-vec", "Interactions, memories, entities, relations, keyword and vector indexes")
     ContainerDb(journal, "Write journal", "Files in ~/.da-brain/", "Queued writes not yet stored")
     ContainerDb(vault, "Vault", "Markdown with YAML frontmatter", "One file for each memory")
   }
@@ -65,6 +75,12 @@ C4Container
   Rel(code, hook, "Runs on each turn")
   Rel(mcp, core, "Core API calls", "HTTP over a Unix socket")
   Rel(hook, core, "Log calls", "HTTP over a Unix socket")
+  Rel(human, cli, "Runs")
+  Rel(cli, core, "Search, log, and health calls", "HTTP over a Unix socket")
+  Rel(cli, claudeapi, "Answers a question", "HTTPS")
+  Rel(cli, keychain, "Reads the key", "security command")
+  Rel(core, claudeapi, "Extracts memories", "HTTPS")
+  Rel(core, keychain, "Reads the key", "security command")
   Rel(core, journal, "Appends, then replays")
   Rel(core, db, "Reads and writes")
   Rel(core, vault, "Writes")
@@ -79,13 +95,18 @@ C4Component
 
   Container_Ext(mcp, "MCP adapter")
   Container_Ext(hook, "Hook client")
+  Container_Ext(cli, "CLI")
+  System_Ext(claudeapi, "Claude API", "claude-haiku-5-5")
+  System_Ext(keychain, "macOS Keychain")
 
   Container_Boundary(core, "Core service") {
     Component(api, "Core API", "Starlette routes", "Validates input. Reads go to search. Writes go to the queue and return 202 with a queue id.")
     Component(queue, "Write queue", "Journal and in-memory queue", "Journals each write before it acknowledges, and replays at start")
     Component(writer, "Writer", "Single thread", "Embeds, stores in one transaction, writes the vault, then clears the journal entry")
     Component(embed, "Embedder", "Embedder interface, openai SDK", "Calls Azure OpenAI. Chunks long text. Stores the model name. A fake backend serves the tests.")
-    Component(search, "Hybrid search", "FTS5, sqlite-vec, rank fusion", "Merges keyword and vector ranks and adds citations")
+    Component(search, "Hybrid search", "FTS5, sqlite-vec, rank fusion", "Merges keyword and vector ranks and adds citations. With expand, follows shared entities up to 3 hops.")
+    Component(extractor, "Extractor", "Thread da-brain-extractor, anthropic SDK", "Takes pending interactions oldest first. Calls Haiku 5.5, validates the output, drops duplicates, journals one extraction entry, and pauses on a credit or key error.")
+    Component(keys, "Key provider", "security command, environment", "Reads the key from the Keychain, else ANTHROPIC_API_KEY. Detects credit errors.")
     Component(store, "Storage interface", "sqlite3", "Schema, migrations, all SQL")
     Component(vaultw, "Vault writer", "python-frontmatter", "Writes and repairs vault files from the database")
     Component(life, "Lifecycle", "Lock file, socket", "Single instance, startup repair, socket at mode 0600")
@@ -96,6 +117,7 @@ C4Component
 
   Rel(mcp, api, "Calls")
   Rel(hook, api, "Calls")
+  Rel(cli, api, "Calls")
   Rel(api, queue, "Enqueues writes")
   Rel(api, search, "Runs queries")
   Rel(queue, writer, "Feeds")
@@ -107,6 +129,13 @@ C4Component
   Rel(store, db, "SQL")
   Rel(vaultw, vault, "Files")
   Rel(life, writer, "Starts and repairs")
+  Rel(life, extractor, "Starts unless DA_BRAIN_EXTRACTOR is off")
+  Rel(extractor, keys, "Asks for the key")
+  Rel(keys, keychain, "Reads")
+  Rel(extractor, claudeapi, "Extracts memories", "HTTPS")
+  Rel(extractor, embed, "Embeds candidates for dedupe")
+  Rel(extractor, store, "Reads pending interactions, sets status")
+  Rel(extractor, queue, "Journals one extraction entry")
 ```
 
 ## Write flow
@@ -130,81 +159,48 @@ sequenceDiagram
   W->>J: clear entry
 ```
 
+## Extraction flow
+
+```mermaid
+sequenceDiagram
+  participant C as Claude client
+  participant A as Core API
+  participant D as brain.db
+  participant X as Extractor thread
+  participant K as Keychain
+  participant H as Claude API (Haiku 5.5)
+  participant J as Journal
+  participant W as Writer
+  C->>A: log interaction
+  A-->>C: 202 queued
+  Note over A,D: The writer stores the interaction with status pending
+  X->>D: take the oldest pending interaction
+  X->>K: read the key
+  X->>H: extract memories, entities, relations
+  H-->>X: JSON that the extractor validates
+  X->>X: drop duplicates at cosine 0.92
+  X->>J: append one extraction entry
+  X->>W: submit
+  W->>D: store memories, entities, relations, and status done in one transaction
+```
+
+On a missing key, a 401 or 403, or a credit error, the extractor marks every pending interaction `paused` and waits one hour. It then moves every paused interaction back to `pending`. A refusal or invalid output marks one interaction `failed`. A network error or a 5xx leaves it `pending`.
+
 ## Later releases
 
 | Release | Adds | Change to this view |
 |---------|------|---------------------|
-| 2 | Memory capture, entity graph | Option A or option B below, or both. New graph tables behind the storage interface. |
-| 3 | Remote brain | The core service runs in a container in Azure or AWS. An MCP adapter over HTTPS with auth sits in front of it. |
+| 3 | Remote brain | The core service runs in a container in Azure or AWS. An MCP adapter over HTTPS with auth sits in front of it. It reuses the extractor and the graph. |
 | Backlog 0000012 | Backup and restore | A snapshot job reads `brain.db` and the vault |
 
-## Memory capture options (release 2, undecided)
+## Memory capture decision
 
-A memory is a short fact, preference, project, or decision taken from a conversation, such as "use SQLite, not a graph database". Release 1 stores whole interactions. Release 2 adds a way to turn them into memories. Two options exist, and they can run together.
+Release 0.2.0 built the background extractor, which the earlier plan called option B. ADR-0008 records the decision. Claude in the session can still call `save_memory` for an explicit fact, so both paths run together. The extractor runs on every logged interaction. It does not skip an interaction where Claude saved a memory, and the duplicate check at cosine 0.92 drops repeats.
 
-### Option A: without the Haiku extractor
-
-Claude, already in the conversation, decides what to remember and calls `save_memory`. The `CLAUDE.md` file and the chat project instructions steer it.
-
-```mermaid
-C4Container
-  title Option A: Claude in the session saves memories
-
-  Person(human, "Human")
-  System_Ext(claude, "Claude in the session", "Desktop, Code, or claude.ai. Reads the da-brain instructions.")
-
-  System_Boundary(b, "da-brain") {
-    Container(mcp, "MCP adapter", "Python, mcp SDK")
-    Container(core, "Core service", "Python", "Core API, queue, writer")
-    ContainerDb(db, "brain.db", "SQLite", "Interactions and memories")
-  }
-
-  Rel(human, claude, "Talks to")
-  Rel(claude, mcp, "1. log_interaction, 2. save_memory when it spots a fact", "MCP")
-  Rel(mcp, core, "Core API calls", "Unix socket")
-  Rel(core, db, "Stores")
-```
-
-### Option B: with the Haiku extractor
-
-da-brain sends each logged interaction to Claude Haiku 5.5 in the background. Haiku returns candidate memories, and da-brain stores the ones that are new.
-
-```mermaid
-C4Container
-  title Option B: background Haiku extractor
-
-  Person(human, "Human")
-  System_Ext(claude, "Claude in the session", "Desktop, Code, or claude.ai")
-  System_Ext(api, "Claude API", "claude-haiku-5-5, paid per token, needs ANTHROPIC_API_KEY")
-
-  System_Boundary(b, "da-brain") {
-    Container(mcp, "MCP adapter", "Python, mcp SDK")
-    Container(core, "Core service", "Python", "Core API, queue, writer")
-    Container(ext, "Extractor", "Python, anthropic SDK, thread", "Sends each interaction to Haiku. Drops memories too close to stored ones.")
-    ContainerDb(db, "brain.db", "SQLite", "Interactions and memories")
-  }
-
-  Rel(human, claude, "Talks to")
-  Rel(claude, mcp, "log_interaction", "MCP")
-  Rel(mcp, core, "Core API calls", "Unix socket")
-  Rel(core, db, "Stores the interaction")
-  Rel(core, ext, "Hands over each new interaction")
-  Rel(ext, api, "Extract memories", "HTTPS")
-  Rel(ext, core, "Saves new memories")
-  UpdateRelStyle(core, ext, $offsetY="-25")
-  UpdateRelStyle(ext, core, $offsetY="25")
-```
-
-### Comparison
-
-| Concern | Option A: without Haiku | Option B: with Haiku |
-|---------|-------------------------|----------------------|
-| Extra cost | None | About $0.30 per 1,000 interactions |
-| API key | None | `ANTHROPIC_API_KEY` on the machine |
-| Data leaving the machine | No more than the Claude conversation already sends | Every logged interaction goes to the Claude API a second time |
-| Coverage | Only what Claude chooses to save. It may forget. | Every logged interaction, every time |
-| Consistency | Varies with the session, model, and instructions | One prompt and one model, so results stay uniform |
-| Works offline | Yes, apart from Claude itself | No. Extraction waits until the API is reachable. |
-| Moving parts | None beyond release 1 | Extractor thread, retries, deduplication, key handling |
-
-**Both together:** Claude saves what it notices. Haiku runs only on interactions where Claude saved nothing, which cuts the cost.
+| Concern | Result |
+|---------|--------|
+| Extra cost | About $5 a month at 9,000 interactions, from the Claude Max API credit |
+| API key | In the Keychain, else `ANTHROPIC_API_KEY`. Never in a file. |
+| Data leaving the machine | Every logged interaction goes to the Claude API a second time |
+| Works offline | Logging and search do. Extraction waits until the API is reachable. |
+| Credit safety | A credit error pauses extraction for one hour, so spend stops at the credit |

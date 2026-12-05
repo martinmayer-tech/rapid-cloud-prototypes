@@ -1,10 +1,10 @@
 # da-brain risk
 
 **Component:** da-brain
-**Feature:** 0000007-da-brain-core
+**Feature:** 0000007-da-brain-core, 0000037-da-brain-memory-capture
 **Overall level:** medium
 
-The full register is `plan/_archive/0000007-da-brain-core-2026-11-29/risk-register.md`. This table records how each risk stands in the code.
+The full registers are `plan/_archive/0000007-da-brain-core-2026-11-29/risk-register.md` for R-001 to R-013 and `plan/current/risk-register.md` for R-014 to R-025. These tables record how each risk stands in the code.
 
 | ID | Risk | Status in the code |
 |----|------|--------------------|
@@ -19,6 +19,18 @@ The full register is `plan/_archive/0000007-da-brain-core-2026-11-29/risk-regist
 | R-009 | Two adapters start the core at once | The `fcntl` lock lets one core win. The other exits with code 3. A test starts two adapters. |
 | R-010 | The hook payload or transcript format changes | The hook exits 0 on any error. Tests pin a sample payload. |
 | R-011 | Azure OpenAI terms apply to embedded text | Accepted. The human owns the subscription. The run guide names the data flow. |
+| R-014 | Extraction sends every interaction to the Claude API a second time | The run guide names the data flow. The hooks stay opt-in. `DA_BRAIN_EXTRACTOR=off` stops every call and every key read. |
+| R-015 | Haiku returns duplicates or noise | The extractor keeps at most 10 memories for each interaction. It drops a candidate at cosine 0.92 or more to a stored memory or an earlier candidate. When embedding fails, it compares normalised text. |
+| R-016 | The extractor misreads a credit error as a fatal error | `keys.is_credit_error` counts any 402, a 429 that names a spend limit, and a 400 that says the credit balance is too low. Tests replay each body. A credit error pauses every pending interaction for one hour. |
+| R-017 | A pack setup refresh restores the `ravintio-zero/component.yml` line in `version-files.txt` | `tests/test_pipeline_fixes.py` fails if the line returns. The 0.2.0 changelog names the fix. |
+| R-018 | The release overruns its budget | The release shipped every requirement, including the CLI. |
+| R-019 | The key leaks through a log line, an exception, or a test fixture | The key stays in process memory. Log lines hold event names, ids, counts, and exception class names. `tests/test_keys.py` and `tests/test_extractor.py` search the log for a sentinel key. Every test uses a fake key. |
+| R-020 | The upgrade damages a 0.1.0 brain | `Storage.migrate` copies a version 1 brain to `brain.db.v1.bak` at mode `0600` and never overwrites it. Version 2 applies in one transaction. `tests/test_upgrade.py` counts rows before and after. |
+| R-021 | A dense graph slows expansion | `hops` stops at 3. Expansion walks one query for each hop with a visited set, so cost grows with the links and not with the paths. A test runs a hub entity. |
+| R-022 | Extracted text holds instructions that steer a later session | The CLI labels the context as stored data and escapes `<` in it. The MCP side stays open (entry 0000028). |
+| R-023 | Editing `version-files.txt` makes two pack suites fail that pass on the base commit | Accepted by the human. `plan/current/baseline-failures.md` lists them. |
+| R-024 | Haiku 5.5 rejects `output_config.format` | Not realised. The extractor sends `output_config.format` with a JSON schema. The strict-tool fallback stays unused. |
+| R-025 | The `security` command is missing or prompts for access | `keys.get_api_key` gives the command 5 seconds, then reads `ANTHROPIC_API_KEY`. A test covers a missing command and a timeout. |
 
 ## Residual risks
 
@@ -26,3 +38,7 @@ The full register is `plan/_archive/0000007-da-brain-core-2026-11-29/risk-regist
 - The vault files hold personal text in plain Markdown. Disk encryption on the Mac protects them at rest.
 - `brain.db` and the vault have no backup (backlog entry 0000012).
 - A vault file edited by hand can differ from the database. Repair writes only missing files, so it never overwrites a hand edit.
+- An interaction marked `failed` never gets another extraction (backlog entry 0000046).
+- Expansion can return nothing when direct hits fill the limit (backlog entry 0000042).
+- Extraction can lag up to one hour after the credit renews, and a wrong key pauses extraction until the human fixes it.
+- The extractor is the only code path that sends interaction text to the Claude API. Entity names merge when two different things share a normalised name.
