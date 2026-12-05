@@ -205,6 +205,10 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Blocked: P3: 1 unmitigated high security finding, S-015. Extracted memories reach search and recent context with no review (2026-12-05T11:24:13Z)
 - Resolved: P3: the human chose option 1 for S-015. Each result carries an origin label, and recent context leaves out extracted preferences and decisions (2026-12-05T11:50:25Z)
 - In progress: S-015 mitigation unit, test-first (2026-12-05T11:50:25Z)
+- Rework: REQ-003: S-015. Results now carry `origin`, MCP and the CLI mark extracted memories unverified, and recent context drops extracted preferences and decisions (4280202) (2026-12-05T11:58:05Z)
+- Tests run: REQ-003, REQ-004: full suite 456 passed, 1 skipped. ruff check clean (2026-12-05T11:58:05Z)
+- Deviation: OpenAPI: SearchResult and the recent-context Memory gain `origin`. REQ-003 adds the rule (2026-12-05T11:58:05Z)
+- Postmortem: plan/postmortems/2026-12-05-p3-rework-unlabelled-extracted-memories.md REQ-003 (2026-12-05T11:58:05Z)
 
 ## Summary (filled at ship, P4)
 
