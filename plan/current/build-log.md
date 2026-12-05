@@ -114,6 +114,13 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Departure: each code unit runs as one TDD track subagent that loads test-writer, implementer, and refactor in sequence. One fresh-context reviewer per batch runs the improvement loop for the batch's units.
 - In progress: U1 TDD track (2026-12-05T10:44:07Z)
 - In progress: U2 TDD track (2026-12-05T10:44:07Z)
+- RED: U2 (2026-12-05T10:46:19Z)
+- GREEN: U2 (2026-12-05T10:46:34Z)
+- RED: U1 (2026-12-05T10:47:26Z)
+
+- Done: U2 TDD track (code, primary, high, 2026-12-05T10:47:41Z)
+- Deviation: U2 review found the SDK's 402 `linked_organization_spend_limit_reached`, the error a Max-linked organisation returns. `is_credit_error` now treats any 402, and a 429 with a spend-limit `error_code`, as a credit error. REQ-002 and ADR-0009 match (2026-12-05T10:47:41Z).
+- Tests run: REQ-002: tests/test_keys.py, 27 passed (2026-12-05T10:47:41Z)
 
 ## Summary (filled at ship, P4)
 
