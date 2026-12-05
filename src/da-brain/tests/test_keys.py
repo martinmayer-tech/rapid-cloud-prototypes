@@ -250,3 +250,18 @@ def test_req_002_make_client_sets_two_retries_and_makes_no_call() -> None:
 
     assert isinstance(client, anthropic.Anthropic)
     assert client.max_retries == 2
+
+
+@pytest.mark.parametrize("raw", ["sk-ant-from-environment\n", "  sk-ant-from-environment  "])
+def test_req_002_environment_key_is_stripped(fake_bin: Path, monkeypatch: pytest.MonkeyPatch, raw: str) -> None:
+    _fake_security(fake_bin, "exit 44")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", raw)
+    assert keys.get_api_key() == ENV_KEY
+
+
+def test_req_002_whitespace_environment_key_counts_as_missing(
+    fake_bin: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _fake_security(fake_bin, "exit 44")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", " \n")
+    assert keys.get_api_key() is None

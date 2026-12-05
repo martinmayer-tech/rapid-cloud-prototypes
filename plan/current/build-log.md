@@ -129,6 +129,14 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - In progress: U5 TDD track (2026-12-05T10:50:22Z)
 - In progress: U6 TDD track (2026-12-05T10:50:22Z)
 - In progress: batch 2 improvement reviewer (2026-12-05T10:50:22Z)
+- RED: U6 (2026-12-05T10:52:36Z)
+- GREEN: U6 (2026-12-05T10:53:37Z)
+
+- Done: batch 2 improvement reviewer (code, primary, high, 2026-12-05T10:53:59Z)
+- Improve: U2 cycle 1: strip `ANTHROPIC_API_KEY`. A value ending in a newline put the key into an SDK header error and its traceback. Read `exc.error_code` directly (2026-12-05T10:53:59Z)
+- Tests run: REQ-002: tests/test_keys.py, 30 passed (2026-12-05T10:53:59Z)
+- Done: U6 TDD track (code, primary, high, 2026-12-05T10:53:59Z)
+- Improve: U1 cycle 1: pending. Through a hub entity, expansion grows as N to the power of hops. It took 11.3 s for 150 memories at 3 hops, under the storage lock. The fix waits for U5, which writes `storage.py` now (2026-12-05T10:53:59Z)
 
 ## Summary (filled at ship, P4)
 

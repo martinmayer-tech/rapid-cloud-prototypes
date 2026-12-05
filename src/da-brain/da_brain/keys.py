@@ -40,7 +40,8 @@ def _keychain_key(timeout: float) -> str | None:
 
 def get_api_key(timeout: float = KEY_TIMEOUT_SECONDS) -> str | None:
     """Return the Keychain key, else ``ANTHROPIC_API_KEY``, else None."""
-    return _keychain_key(timeout) or os.environ.get("ANTHROPIC_API_KEY") or None
+    # A file-sourced value can end in a newline, which the SDK would put in a header.
+    return _keychain_key(timeout) or (os.environ.get("ANTHROPIC_API_KEY") or "").strip() or None
 
 
 def key_status() -> str:
@@ -68,7 +69,7 @@ def is_credit_error(exc: BaseException) -> bool:
     message = message.lower() if isinstance(message, str) else ""
     match exc.status_code:
         case 429:
-            return (getattr(exc, "error_code", None) in _SPEND_LIMIT_CODES
+            return (exc.error_code in _SPEND_LIMIT_CODES
                     or any(phrase in message for phrase in _SPEND_LIMIT_PHRASES))
         case 400:
             return error.get("type") == "invalid_request_error" and "credit balance" in message
