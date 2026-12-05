@@ -23,8 +23,8 @@ The human pays for Claude through the Max plan's monthly API credit, with auto-r
 - On failure, it reads `ANTHROPIC_API_KEY`. It returns `None` when neither holds a key.
 - The key stays in process memory. Logs and errors name the cause only.
 - Three responses count as a credit error:
-  - 402 `billing_error`
-  - a 429 that names a spend limit
+  - any 402. The Max plan's linked organisation answers 402 `linked_organization_spend_limit_reached` when it lacks credit.
+  - a 429 whose `error_code` or message names a spend limit
   - a 400 whose message says the credit balance is too low
 - On a credit error or no key, the extractor sets the interaction `paused` and makes no call for 1 hour. It then reads the key again and tries one paused interaction.
 - The client sets `max_retries` to 2. The SDK does not retry 400 or 402.

@@ -21,6 +21,7 @@ KEY_STATUS_PRESENT = "present"
 KEY_STATUS_MISSING = "missing"
 
 # A 429 counts as a credit error only when its message names one of these.
+_SPEND_LIMIT_CODES = frozenset({"enforced_spend_limit_reached", "contract_spend_limit_reached"})
 _SPEND_LIMIT_PHRASES = ("spend limit", "spending limit", "spend cap")
 
 
@@ -48,27 +49,29 @@ def key_status() -> str:
 
 
 def is_credit_error(exc: BaseException) -> bool:
-    """True when the error means the API credit is used up (ADR-0009).
+    """True when the error means the API credit or spend limit is used up (ADR-0009).
 
-    Three responses count: 402 ``billing_error``, a 429 that names a spend
-    limit, and a 400 ``invalid_request_error`` that says the credit balance is
-    too low. Every other error, including an ordinary 429, is False.
+    Three kinds count. Any 402 counts, because the linked organisation of a Max
+    plan answers 402 when it lacks credit. A 429 counts when its error code or
+    message names a spend limit. A 400 ``invalid_request_error`` counts when it
+    says the credit balance is too low. Every other error, including an
+    ordinary 429, is False.
     """
     if not isinstance(exc, anthropic.APIStatusError):
         return False
+    if exc.status_code == 402:
+        return True
     error = exc.body.get("error") if isinstance(exc.body, Mapping) else None
     if not isinstance(error, Mapping):
         return False
-    error_type = error.get("type")
     message = error.get("message")
     message = message.lower() if isinstance(message, str) else ""
     match exc.status_code:
-        case 402:
-            return error_type == "billing_error"
         case 429:
-            return any(phrase in message for phrase in _SPEND_LIMIT_PHRASES)
+            return (getattr(exc, "error_code", None) in _SPEND_LIMIT_CODES
+                    or any(phrase in message for phrase in _SPEND_LIMIT_PHRASES))
         case 400:
-            return error_type == "invalid_request_error" and "credit balance" in message
+            return error.get("type") == "invalid_request_error" and "credit balance" in message
         case _:
             return False
 

@@ -36,6 +36,24 @@ CREDIT_400 = {
     },
 }
 
+# The SDK maps this 402 to LinkedOrganizationSpendLimitReachedError: the Max plan's linked organisation
+# reached its spend limit or lacks credit. Its body names the cause in error.details.error_code.
+LINKED_ORG_402 = {
+    "type": "error",
+    "error": {
+        "type": "payment_required_error",
+        "message": "The linked organization has reached its spend limit.",
+        "details": {"error_code": "linked_organization_spend_limit_reached"},
+    },
+}
+
+
+def _coded_429(error_code: str) -> dict:
+    return {
+        "type": "error",
+        "error": {"type": "rate_limit_error", "message": "Request refused.", "details": {"error_code": error_code}},
+    }
+
 
 def _fake_security(directory: Path, body: str) -> None:
     """Write an executable ``security`` script into ``directory``."""
@@ -138,6 +156,26 @@ def test_req_002_key_status_reports_presence_and_never_the_key(fake_bin: Path) -
         pytest.param(_spend_limit_429("You have reached your spend limit for this month."), id="429-spend-limit"),
         pytest.param(_spend_limit_429("Workspace Spending Limit reached."), id="429-spending-limit"),
         pytest.param(_spend_limit_429("The monthly SPEND CAP was exceeded."), id="429-spend-cap"),
+        pytest.param(
+            _status_error(
+                anthropic.PaymentRequiredError,
+                402,
+                {"type": "error", "error": {"type": "other_error", "message": "Payment needed."}},
+            ),
+            id="402-any-type",
+        ),
+        pytest.param(
+            _status_error(anthropic.PaymentRequiredError, 402, LINKED_ORG_402),
+            id="402-linked-organisation-spend-limit",
+        ),
+        pytest.param(
+            _status_error(anthropic.RateLimitError, 429, _coded_429("enforced_spend_limit_reached")),
+            id="429-enforced-spend-limit-code",
+        ),
+        pytest.param(
+            _status_error(anthropic.RateLimitError, 429, _coded_429("contract_spend_limit_reached")),
+            id="429-contract-spend-limit-code",
+        ),
     ],
 )
 def test_req_002_credit_errors_are_detected(error: anthropic.APIStatusError) -> None:
@@ -170,14 +208,6 @@ def test_req_002_credit_errors_are_detected(error: anthropic.APIStatusError) -> 
                 {"type": "error", "error": {"type": "api_error", "message": "Your credit balance is too low."}},
             ),
             id="400-credit-text-wrong-type",
-        ),
-        pytest.param(
-            _status_error(
-                anthropic.PaymentRequiredError,
-                402,
-                {"type": "error", "error": {"type": "other_error", "message": "Payment needed."}},
-            ),
-            id="402-other-type",
         ),
         pytest.param(
             _status_error(
