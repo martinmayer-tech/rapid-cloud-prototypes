@@ -171,6 +171,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Deviation: REQ-002, ADR-0009: a pause covers every pending interaction, and after the hour all resume with the first call as the probe (2026-12-05T11:14:48Z)
 - Deviation: REQ-003, ADR-0010, OpenAPI: expansion walks breadth-first, and the core checks `hops` even with `expand` false (2026-12-05T11:14:48Z)
 - Deviation: REQ-004: `Sources:` lists every result id, usage errors exit 1, and a failed log write still exits 0 (2026-12-05T11:14:48Z)
+- GREEN: U9 (2026-12-05T11:14:55Z)
+- Done: U9 (docs, primary, high, 2026-12-05T11:14:55Z)
 
 ## Summary (filled at ship, P4)
 
