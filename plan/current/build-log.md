@@ -183,14 +183,14 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-05T11:18:27Z` |
-| End | `pending` |
-| Wall clock | `pending` |
+| End | `2026-12-05T11:59:32Z` |
+| Wall clock | `41` |
 | Model tier | primary and cheaper |
 | Skills loaded | ravintio-validate-and-accept |
-| Agents spawned | `0` |
+| Agents spawned | `5` |
 | MCP calls | `0` |
-| Parallel task batches | `0` |
-| Notes | `pending` |
+| Parallel task batches | `2` |
+| Notes | `S-015 stop, mitigated with origin labels. pip-audit refused by the permission check` |
 - In progress: P3 batch 1: library audit, semantic coverage, lint, pack suite in a clean clone, security review, execution verification, docs edit pass (2026-12-05T11:18:27Z)
 - Check: library audit: pass. The install holds no avoided library. `argparse` (stdlib) and the transitive `requests` keep their recorded quirks (2026-12-05T11:19:29Z)
 - Check: semantic coverage: pass. All 17 acceptance criteria of REQ-001 to REQ-007 map to a named test (2026-12-05T11:19:29Z)
@@ -209,6 +209,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-003, REQ-004: full suite 456 passed, 1 skipped. ruff check clean (2026-12-05T11:58:05Z)
 - Deviation: OpenAPI: SearchResult and the recent-context Memory gain `origin`. REQ-003 adds the rule (2026-12-05T11:58:05Z)
 - Postmortem: plan/postmortems/2026-12-05-p3-rework-unlabelled-extracted-memories.md REQ-003 (2026-12-05T11:58:05Z)
+- Postmortem: plan/postmortems/2026-12-05-p3-rework-unlabelled-extracted-memories.md (2026-12-05T11:59:40Z)
+- Check: build: pass. `uv build` makes the sdist and the wheel (2026-12-05T11:59:32Z)
+- Check: dependency audit: not run. The session permission check refused `pip-audit` (2026-12-05T11:59:32Z)
+- Acceptance evidence: plan/current/acceptance-evidence.md, autonomous run (2026-12-05T11:59:32Z)
+- Complete: P3 (2026-12-05T11:59:32Z)
 
 ## Summary (filled at ship, P4)
 
