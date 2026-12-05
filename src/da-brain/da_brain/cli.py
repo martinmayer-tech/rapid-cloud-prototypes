@@ -59,8 +59,14 @@ def _fail(stderr: TextIO, code: int, message: str) -> int:
 def _format_result(result: dict[str, Any]) -> str:
     header = f"type: {result['type']} | id: {result['id']} | timestamp: {result['timestamp']}"
     if result.get("hops"):
-        header += f" | hops: {result['hops']} | via: {', '.join(result.get('via') or [])}"
-    return f"{header}\n{result['snippet']}"
+        via = ", ".join(_escape(name) for name in result.get("via") or [])
+        header += f" | hops: {result['hops']} | via: {via}"
+    return f"{header}\n{_escape(result['snippet'])}"
+
+
+def _escape(text: str) -> str:
+    """Stored text must not open or close the context block."""
+    return text.replace("<", "&lt;")
 
 
 def build_user_message(question: str, results: list[dict[str, Any]]) -> str:
