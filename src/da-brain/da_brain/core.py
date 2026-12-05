@@ -79,6 +79,28 @@ def _invalid(message: str, field: str | None) -> JSONResponse:
     return JSONResponse({"error": message, "field": field}, status_code=422)
 
 
+def _int_param(raw: str | None, field: str, default: int, maximum: int) -> int | JSONResponse:
+    """Parse a whole-number query parameter between 1 and ``maximum``, or return the 422 response."""
+    if raw is None:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        return _invalid(f"{field} must be a whole number.", field)
+    if not 1 <= value <= maximum:
+        return _invalid(f"{field} must be between 1 and {maximum}.", field)
+    return value
+
+
+def _bool_param(raw: str | None, field: str) -> bool | JSONResponse:
+    """Parse ``true`` or ``false`` in any letter case, or return the 422 response."""
+    if raw is None:
+        return False
+    if raw.lower() not in ("true", "false"):
+        return _invalid(f"{field} must be true or false.", field)
+    return raw.lower() == "true"
+
+
 def _first_error(model: type[BaseModel], exc: ValidationError) -> tuple[str, str | None]:
     """Return ``(message, field)`` for the first error. Never echo the submitted values.
 
@@ -153,33 +175,16 @@ def create_app(settings, storage, embedder, journal, writer):
         return JSONResponse(body)
 
     def run_search(request: Request) -> JSONResponse:
-        query = request.query_params.get("q", "")
+        params = request.query_params
+        query = params.get("q", "")
         if not query or len(query) > MAX_QUERY_CHARS:
             return _invalid("q must hold 1 to 2000 characters.", "q")
-        raw_limit = request.query_params.get("limit")
-        limit = DEFAULT_LIMIT
-        if raw_limit is not None:
-            try:
-                limit = int(raw_limit)
-            except ValueError:
-                return _invalid("limit must be a whole number.", "limit")
-            if not 1 <= limit <= MAX_LIMIT:
-                return _invalid("limit must be between 1 and 50.", "limit")
-        raw_expand = request.query_params.get("expand")
-        expand = False
-        if raw_expand is not None:
-            if raw_expand.lower() not in ("true", "false"):
-                return _invalid("expand must be true or false.", "expand")
-            expand = raw_expand.lower() == "true"
-        raw_hops = request.query_params.get("hops")
-        hops = DEFAULT_HOPS
-        if raw_hops is not None:
-            try:
-                hops = int(raw_hops)
-            except ValueError:
-                return _invalid("hops must be a whole number.", "hops")
-            if not 1 <= hops <= MAX_HOPS:
-                return _invalid("hops must be between 1 and 3.", "hops")
+        limit = _int_param(params.get("limit"), "limit", DEFAULT_LIMIT, MAX_LIMIT)
+        hops = _int_param(params.get("hops"), "hops", DEFAULT_HOPS, MAX_HOPS)
+        expand = _bool_param(params.get("expand"), "expand")
+        for value in (limit, hops, expand):
+            if isinstance(value, JSONResponse):
+                return value
         # hops only matters when expanding, so a plain search keeps the two-argument call.
         options = {"expand": True, "hops": hops} if expand else {}
         return JSONResponse(search.hybrid_search(storage, embedder, query, limit, **options))
