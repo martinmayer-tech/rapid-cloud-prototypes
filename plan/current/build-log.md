@@ -162,6 +162,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Improve: U5, U6, U8: the batch 3 reviewer found two prompt-injection gaps and three extraction loss paths. One agent applies the fixes test-first (2026-12-05T11:05:19Z)
 - Deviation: REQ-001, ADR-0009: a 401 or 403 now pauses the queue like a missing key, instead of failing each interaction. (2026-12-05T11:05:19Z)
 - Deferred: expansion gets no room when direct hits fill the limit. Filed as backlog 0000042. (2026-12-05T11:05:19Z)
+- Improve: U5, U6, U8 cycle 1: four fix commits (66a5edf, 20a8f6c, 3fa8b5f, bcc15f1) (2026-12-05T11:09:05Z)
+- Tests run: REQ-001, REQ-002, REQ-003, REQ-004: tests/test_extractor.py, tests/test_extraction_durability.py, tests/test_cli.py, tests/test_search_expand.py, tests/test_storage.py, tests/test_keys.py, 218 passed (2026-12-05T11:09:05Z)
 
 ## Summary (filled at ship, P4)
 
