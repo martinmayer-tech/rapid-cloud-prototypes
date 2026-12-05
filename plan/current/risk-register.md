@@ -26,6 +26,6 @@ Release 1 risks R-001 to R-013 stay open as recorded in `plan/_archive/0000007-d
 | R-020 | technical | The upgrade damages a 0.1.0 brain | low | high | The core copies `brain.db.v1.bak` first. Version 2 applies in one transaction. REQ-007 AC-1 counts rows. | open |
 | R-021 | technical | A recursive expansion over a dense graph slows search | medium | low | `hops` stops at 3. The query keeps the first path to each memory. Results stay within `limit`. | open |
 | R-022 | security | Extracted text holds instructions that steer a later session, as finding S-003 | medium | medium | The CLI labels context as stored data. Entry 0000028 covers the MCP side. | open |
-| R-023 | operational | Editing `version-files.txt` makes two pack suites fail that pass on the base commit | high | medium | Q-001 in the execution plan asks the human how P3 treats `test-0000378-req-001` and `test-0000420-req-001` | open |
+| R-023 | operational | Editing `version-files.txt` makes two pack suites fail that pass on the base commit | high | medium | The human accepted both as expected failures of REQ-006 (Q-001). `baseline-failures.md` lists them. | accepted |
 | R-024 | technical | Haiku 5.5 rejects `output_config.format` | low | medium | Assumption A-002. Fall back to a strict tool with `tool_choice` `auto`. | open |
 | R-025 | technical | The `security` command is missing or prompts for access | low | low | Assumption A-003. The 5-second timeout falls back to the environment. | open |

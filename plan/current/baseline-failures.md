@@ -80,3 +80,10 @@ Suites that fail on the base commit. P3 reports these as inherited and stops onl
 - `test-0000583-req-001-private-step-temp.sh`
 - `regression/test-0000005-pack-governance.sh`
 - `regression/test-0000034-req-003-atomic-settings-writes.sh`
+
+## Expected by REQ-006
+
+These suites pass on the base commit. REQ-006 removes `ravintio-zero/component.yml` from `ravintio-zero/version-files.txt`, so they fail by design. The human accepted this on 2026-12-05 (Q-001). P3 reports them as expected and does not stop on them.
+
+- `test-0000378-req-001-version-files.sh`: it pins the pack's shipped list line by line.
+- `test-0000420-req-001-optional-version-files.sh`: its AC-3 requires the installed copy in the list.

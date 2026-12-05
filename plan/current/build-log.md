@@ -81,6 +81,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Test impact: removing `ravintio-zero/component.yml` from `version-files.txt` fails `test-0000378-req-001-version-files.sh` and `test-0000420-req-001-optional-version-files.sh`. Both pass at base. Q-001 asks the human.
 - Consistency check: clean (2026-11-29T21:45:01Z).
 - Complete: P1 (2026-11-29T21:45:01Z)
+- P1 exchange (Q-001): Q: Accept the two version-file pack suites as expected failures? / A: Yes, option 1 (2026-12-05T10:41:12Z).
 
 ## Summary (filled at ship, P4)
 

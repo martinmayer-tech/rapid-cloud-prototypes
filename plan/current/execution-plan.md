@@ -89,7 +89,7 @@ flowchart LR
 | Backlog entry id 0000032 | `test-0000032-req-001` to `req-005`, `test-0000025-req-004`, `test-0000196-req-003`, `helpers/anchor-conversions.txt`. Pack feature ids, not this entry. | U3 |
 | Workflow job edit (`ravintio.yml` trigger, `da-brain.yml` lint step) | `test-0000319-req-002-ci-jobs.sh`, `test-0000317-req-001-003-004-rules-ignores-checks.sh`, `test-0000189-req-005-consumer-migration.sh`, `test-0000385-req-003-clean-clone.sh`, `test-0000394-req-002-pinned-actions.sh`, `test-0000397-req-003-ci-uses-source.sh`, `test-0000355-req-003-workflow-marker.sh`, `test-0000409-req-002-workflow-shards.sh` and 12 more that grep `ravintio.yml`. The `edited` type adds no job, so job lists stay. The pinned-actions suite needs any new action pinned to a SHA. | U3, U4 |
 | Pack file edit (`ravintio-zero/version-files.txt`) | `test-0000493-req-004-handoff-text.sh`, a baseline failure. This repo has no `src/ravintio-zero/`, so no sibling edit applies. | U4 |
-| Fixture-pinned line (`ravintio-zero/component.yml` in the shipped list) | `test-0000378-req-001-version-files.sh` pins the shipped list exactly, and `test-0000420-req-001-optional-version-files.sh` AC-3 requires the installed copy. Both pass on the base commit and fail after U4. `test-0000466-req-001-version-list-complete.sh` fails on the base commit and adds an `omitted` line. See Q-001. | U4 |
+| Fixture-pinned line (`ravintio-zero/component.yml` in the shipped list) | `test-0000378-req-001-version-files.sh` pins the shipped list exactly, and `test-0000420-req-001-optional-version-files.sh` AC-3 requires the installed copy. Both pass on the base commit and fail after U4. `test-0000466-req-001-version-list-complete.sh` fails on the base commit and adds an `omitted` line. Q-001 closed: expected failures. | U4 |
 | New test file (non-suite, under `src/da-brain/tests/`) | `run-tests.sh` and `run-tests.ps1` run pack suites only. The da-brain tests run through `pytest` in `da-brain.yml`. | U1, U2, U4 to U8 |
 | Regression copies | `regression/test-0000036-req-001-003-runner.sh`. No regression copy of `test-0000378`, `test-0000420`, or `test-0000466`. | U4 |
 
@@ -157,4 +157,4 @@ U3 declares the `da-brain` console script as `da_brain.cli:main`. U8 writes that
 
 | ID | Question | Blocking |
 |----|----------|----------|
-| Q-001 | Removing `ravintio-zero/component.yml` from `version-files.txt` makes `test-0000378-req-001-version-files.sh` and `test-0000420-req-001-optional-version-files.sh` fail. Both pass on the base commit and pin the pack's shipped list. May P3 treat them as expected failures of REQ-006? | U4 and P3 |
+| none | Q-001 closed: the human accepted the two suites as expected failures of REQ-006 on 2026-12-05. `baseline-failures.md` lists them. | |
