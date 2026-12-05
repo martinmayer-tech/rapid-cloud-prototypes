@@ -100,24 +100,48 @@ def _result(storage: Storage, key: tuple[str, str], score: float) -> dict[str, A
     text = f"{interaction.user_request} {interaction.assistant_output}"
     return {"type": "interaction", "id": interaction.id, "timestamp": interaction.timestamp,
             "snippet": text[:SNIPPET_CHARS], "score": float(score), "category": None,
-            "hops": 0, "via": []}
+            "hops": 0, "via": [], "origin": "logged"}
 
 
 def _memory_result(memory: MemoryRow, score: float, hops: int = 0,
                    via: list[str] | None = None) -> dict[str, Any]:
     return {"type": "memory", "id": memory.id, "timestamp": memory.created_at,
             "snippet": memory.content[:SNIPPET_CHARS], "score": float(score),
-            "category": memory.category, "hops": hops, "via": via or []}
+            "category": memory.category, "hops": hops, "via": via or [],
+            "origin": _origin(memory)}
+
+
+def _origin(memory: MemoryRow) -> str:
+    """``extracted`` when the background extractor stored the memory, else ``saved``."""
+    return "extracted" if memory.source_interaction_id else "saved"
+
+
+def origin_label(origin: str | None) -> str | None:
+    """Text that tells a reader how far to trust a memory, or None for no label."""
+    if origin == "extracted":
+        return "extracted, unverified"
+    return "saved" if origin == "saved" else None
+
+
+def label_results(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Prefix each memory snippet with its origin label, for the MCP adapter."""
+    labelled = []
+    for result in results:
+        label = origin_label(result.get("origin")) if result.get("type") == "memory" else None
+        labelled.append({**result, "snippet": f"({label}) {result['snippet']}"} if label else result)
+    return labelled
 
 
 def _memory_dict(memory: MemoryRow) -> dict[str, Any]:
     return {"id": memory.id, "created_at": memory.created_at, "category": memory.category,
-            "content": memory.content, "tags": list(memory.tags)}
+            "content": memory.content, "tags": list(memory.tags), "origin": _origin(memory)}
 
 
 def recent_context(storage: Storage) -> dict[str, Any]:
     """Return ``{"recent": [...10 newest], "projects": [...up to 20]}`` per the
-    OpenAPI ``RecentContext``. Each memory: id, created_at, category, content, tags."""
+    OpenAPI ``RecentContext``. Each memory: id, created_at, category, content, tags, origin.
+    Extracted preferences and decisions stay out, because planted text could pass as a
+    confirmed preference."""
     return {"recent": [_memory_dict(m) for m in storage.recent_memories(RECENT_LIMIT)],
             "projects": [_memory_dict(m) for m in storage.project_memories(PROJECT_LIMIT)]}
 
@@ -142,4 +166,6 @@ def render_recent_context(context: dict[str, Any]) -> str:
 def _memory_line(memory: dict[str, Any]) -> str:
     date = memory["created_at"][:10]
     content = " ".join(memory["content"].split())
-    return f"- {date} [{memory['category']}] {content}"
+    label = origin_label(memory.get("origin"))
+    prefix = f"({label}) " if label else ""
+    return f"- {date} [{memory['category']}] {prefix}{content}"

@@ -236,7 +236,7 @@ components:
           format: uuid
     SearchResult:
       type: object
-      required: [type, id, timestamp, snippet, score]
+      required: [type, id, timestamp, snippet, score, origin]
       properties:
         type:
           type: string
@@ -265,6 +265,10 @@ components:
           description: Names of the shared entities on the path. Empty for a direct hit.
           items:
             type: string
+        origin:
+          type: string
+          enum: [saved, extracted, logged]
+          description: saved is a save_memory write, extracted is a background-extracted memory (unverified), logged is an interaction.
     SearchResponse:
       type: object
       required: [results, vector]
@@ -278,7 +282,7 @@ components:
           description: False when the query embedding failed and only keyword results ran.
     Memory:
       type: object
-      required: [id, created_at, category, content, tags]
+      required: [id, created_at, category, content, tags, origin]
       properties:
         id:
           type: string
@@ -294,6 +298,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Tag"
+        origin:
+          type: string
+          enum: [saved, extracted]
+          description: Extracted preferences and decisions are left out of recent context.
     RecentContext:
       type: object
       required: [recent, projects]

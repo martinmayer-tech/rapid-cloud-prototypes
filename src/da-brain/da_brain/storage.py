@@ -486,8 +486,9 @@ class Storage:
         return None if row is None else _interaction_row(row)
 
     def recent_memories(self, limit: int = 10) -> list[MemoryRow]:
-        """Newest first by ``created_at``."""
-        return self._memories("", (), limit)
+        """Newest first by ``created_at``. Leaves out extracted preferences and decisions."""
+        return self._memories("where not (source_interaction_id is not null "
+                              "and category in ('preference', 'decision'))", (), limit)
 
     def project_memories(self, limit: int = 20) -> list[MemoryRow]:
         """Category ``project``, newest first."""

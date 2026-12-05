@@ -321,7 +321,7 @@ def test_req_005_ac1_recent_lists_ten_newest_and_all_projects(storage: Storage) 
     assert [m["id"] for m in context["recent"]] == [f"mem-{n:03d}" for n in range(14, 4, -1)]
     assert [m["id"] for m in context["projects"]] == ["mem-012", "mem-007", "mem-002"]
     first = context["recent"][0]
-    assert set(first) == {"id", "created_at", "category", "content", "tags"}
+    assert set(first) == {"id", "created_at", "category", "content", "tags", "origin"}
     assert first["created_at"] == stamp(14)
     assert first["content"] == "memory number 14"
     assert first["tags"] == ["seed"]
