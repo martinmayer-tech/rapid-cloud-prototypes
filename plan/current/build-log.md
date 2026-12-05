@@ -178,6 +178,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Departure: check 10 flags the P2 start against P1 commit `6ca0fe5`, which wrote `src/da-brain/component.yml`. Backlog 0000034 records this known false positive (2026-12-05T11:18:11Z)
 - Complete: P2 (2026-12-05T11:17:10Z)
 
+### P3: Validate and accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-05T11:18:27Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Model tier | primary and cheaper |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `pending` |
+- In progress: P3 batch 1: library audit, semantic coverage, lint, pack suite in a clean clone, security review, execution verification, docs edit pass (2026-12-05T11:18:27Z)
+
 ## Summary (filled at ship, P4)
 
 | Metric | Value |
