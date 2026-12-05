@@ -88,14 +88,14 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-05T10:42:43Z` |
-| End | `pending` |
-| Wall clock | `pending` |
+| End | `2026-12-05T11:17:10Z` |
+| Wall clock | `34` |
 | Model tier | primary and cheaper |
 | Skills loaded | ravintio-implement |
-| Agents spawned | `0` |
+| Agents spawned | `11` |
 | MCP calls | `0` |
-| Parallel task batches | `0` |
-| Notes | `pending` |
+| Parallel task batches | `5` |
+| Notes | `Nine units. Batch 3 review fixed two prompt-injection gaps and three loss paths` |
 - Batches: five, from the execution plan's concurrency plan.
 - Library audit: `argparse` is on the Python avoid list. The CLI keeps `argparse`, because `typer` is not an approved dependency. `quirks.md` records it.
 - Departure: U3 and U4 run inline. Each is a config edit with one check.
@@ -173,6 +173,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Deviation: REQ-004: `Sources:` lists every result id, usage errors exit 1, and a failed log write still exits 0 (2026-12-05T11:14:48Z)
 - GREEN: U9 (2026-12-05T11:14:55Z)
 - Done: U9 (docs, primary, high, 2026-12-05T11:14:55Z)
+- Tests run: full suite: 451 passed, 0 failed, 1 skipped (Azure endpoint unset). ruff check clean (2026-12-05T11:17:10Z)
+- Complete: P2 (2026-12-05T11:17:10Z)
 
 ## Summary (filled at ship, P4)
 
