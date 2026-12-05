@@ -149,6 +149,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-004: tests/test_cli.py, 18 passed (2026-12-05T10:58:03Z)
 - Deviation: argparse usage errors exit 1, so they never collide with exit 2 for a missing key. An answer with no text exits 1. The CLI prints the answering model, so a fallback answer is visible.
 
+- Done: U5 TDD track (code, primary, high, 2026-12-05T10:58:50Z)
+- Tests run: REQ-001, REQ-002: tests/test_extractor.py, tests/test_extraction_durability.py, tests/test_storage.py, tests/test_core.py, tests/test_durability.py, 187 passed (2026-12-05T10:58:50Z)
+- Deviation: the request sends `anthropic.transform_schema(SCHEMA)`, which moves `maxItems` and number bounds into descriptions. Pydantic checks the bounds, and the extractor keeps 10 memories at most. The first `run_once` resumes paused rows after a restart. A quarantined extraction entry never triggers a second call.
+- In progress: U7 TDD track (2026-12-05T10:58:50Z)
+
 ## Summary (filled at ship, P4)
 
 | Metric | Value |
