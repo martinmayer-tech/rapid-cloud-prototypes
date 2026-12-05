@@ -203,6 +203,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Check: baseline: 78 inherited. The 2 new failures are the REQ-006 expected failures from Q-001: test-0000378-req-001 and test-0000420-req-001 (2026-12-05T11:35:16Z)
 - Check: execution verification: 17 of 17 criteria verified, 0 failed. Live Haiku and Opus calls are not-verifiable without a key (2026-12-05T11:35:16Z)
 - Blocked: P3: 1 unmitigated high security finding, S-015. Extracted memories reach search and recent context with no review (2026-12-05T11:24:13Z)
+- Resolved: P3: the human chose option 1 for S-015. Each result carries an origin label, and recent context leaves out extracted preferences and decisions (2026-12-05T11:50:25Z)
+- In progress: S-015 mitigation unit, test-first (2026-12-05T11:50:25Z)
 
 ## Summary (filled at ship, P4)
 
