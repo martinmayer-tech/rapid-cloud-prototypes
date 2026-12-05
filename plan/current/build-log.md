@@ -167,6 +167,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U7 (code, primary, high, 2026-12-05T11:09:56Z)
 - Rework: REQ-009: the release 1 health test expected the old body. It now expects the `extraction` counts (2026-12-05T11:09:56Z)
 - Tests run: REQ-001, REQ-003, REQ-009: tests/test_core_v2.py, tests/test_core.py, tests/test_durability.py, tests/test_config.py, 76 passed (2026-12-05T11:09:56Z)
+- RED: U9 (2026-12-05T11:10:04Z)
 
 ## Summary (filled at ship, P4)
 
