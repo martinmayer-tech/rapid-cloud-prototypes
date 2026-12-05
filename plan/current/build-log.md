@@ -140,6 +140,14 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 
 - Departure: U8 starts during batch 3. U2 and U6 have finished, and U8 shares no write target with U5 (2026-12-05T10:54:16Z)
 - In progress: U8 TDD track (2026-12-05T10:54:16Z)
+- RED: U5 (2026-12-05T10:54:57Z)
+- RED: U8 (2026-12-05T10:56:01Z)
+- GREEN: U8 (2026-12-05T10:56:32Z)
+- GREEN: U5 (2026-12-05T10:57:35Z)
+
+- Done: U8 TDD track (code, primary, high, 2026-12-05T10:58:03Z)
+- Tests run: REQ-004: tests/test_cli.py, 18 passed (2026-12-05T10:58:03Z)
+- Deviation: argparse usage errors exit 1, so they never collide with exit 2 for a missing key. An answer with no text exits 1. The CLI prints the answering model, so a fallback answer is visible.
 
 ## Summary (filled at ship, P4)
 
