@@ -174,6 +174,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U9 (2026-12-05T11:14:55Z)
 - Done: U9 (docs, primary, high, 2026-12-05T11:14:55Z)
 - Tests run: full suite: 451 passed, 0 failed, 1 skipped (Azure endpoint unset). ruff check clean (2026-12-05T11:17:10Z)
+- Postmortem: plan/postmortems/2026-12-05-p2-rework-error-classes-and-pinned-health.md REQ-001 REQ-009 (2026-12-05T11:18:11Z)
+- Departure: check 10 flags the P2 start against P1 commit `6ca0fe5`, which wrote `src/da-brain/component.yml`. Backlog 0000034 records this known false positive (2026-12-05T11:18:11Z)
 - Complete: P2 (2026-12-05T11:17:10Z)
 
 ## Summary (filled at ship, P4)
