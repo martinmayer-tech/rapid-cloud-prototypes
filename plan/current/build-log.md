@@ -138,6 +138,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U6 TDD track (code, primary, high, 2026-12-05T10:53:59Z)
 - Improve: U1 cycle 1: pending. Through a hub entity, expansion grows as N to the power of hops. It took 11.3 s for 150 memories at 3 hops, under the storage lock. The fix waits for U5, which writes `storage.py` now (2026-12-05T10:53:59Z)
 
+- Departure: U8 starts during batch 3. U2 and U6 have finished, and U8 shares no write target with U5 (2026-12-05T10:54:16Z)
+- In progress: U8 TDD track (2026-12-05T10:54:16Z)
+
 ## Summary (filled at ship, P4)
 
 | Metric | Value |
