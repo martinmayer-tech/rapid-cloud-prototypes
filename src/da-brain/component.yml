@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "da-brain"
 name: "da-brain"
-feature: "0000007-da-brain-core"
-version: "0.1.0"
+feature: "0000037-da-brain-memory-capture"
+version: "0.2.0"
 status: "active"
 type: "component-pack"
 domain: "personal-knowledge"
@@ -55,7 +55,7 @@ stack:
   ci: "github-actions"
 
 contract:
-  apiSpec: "plan/_archive/0000007-da-brain-core-2026-11-29/openapi-spec.yaml"
+  apiSpec: "plan/current/openapi-spec.yaml"
   inputs:
     - name: "save_memory"
       type: "mcp-tool"
@@ -97,7 +97,10 @@ data:
     - "chunk_fts"
     - "chunk_vec"
     - "schema_version"
-  schemaVersion: "1"
+    - "entities"
+    - "memory_entities"
+    - "relations"
+  schemaVersion: "2"
   migrationPath: "docs/da-brain/migrations/"
 
 scope:
@@ -123,20 +126,25 @@ risk:
     - "R-020 Upgrade damages a 0.1.0 brain"
 
 quality:
-  # The numbers count tests by file, not a coverage percentage. 254 tests in all.
-  # unit: storage, embedder, search, vault, config, config files, scaffold, auth hint.
-  # integration: core, hook, client, and the MCP tests that use an in-process server.
+  # The numbers count tests by file, not a coverage percentage. 452 tests in all.
+  # unit: storage, embedder, search, search expand, vault, config, config files, scaffold,
+  #   auth hint, keys, extractor, upgrade, lint, pipeline fixes.
+  # integration: core, core v2, hook, client, CLI, extraction durability, and the MCP tests
+  #   that use an in-process server.
   # e2e: real core processes (durability) and the stdio subprocess test.
   # One test skips unless DA_BRAIN_AZURE_ENDPOINT is set. See docs/da-brain/test-coverage.md.
   testCoverage:
-    unit: 151
-    integration: 94
+    unit: 301
+    integration: 142
     e2e: 9
   techDebt:
     - "0000021 An MCP adapter does not restart a core that dies after it starts"
     - "0000022 No API to update or delete a memory (scope decision)"
     - "0000023 No latency target or benchmark (scope decision)"
     - "0000024 Core start and stop helpers are duplicated across test files"
+    - "0000042 Search expansion gets no room when direct hits fill the limit"
+    - "0000045 storage.py holds 684 lines, over the 300-line guideline"
+    - "0000046 An interaction marked failed cannot be re-extracted"
   quirks:
     - "python-frontmatter strips edge whitespace from a vault body on load"
     - "mcp 2.x renamed FastMCP to MCPServer, and httpx ships as httpx2"
@@ -152,6 +160,12 @@ quality:
     - "A Unix socket path must stay short, so keep DA_BRAIN_HOME short"
     - "The adapter starts the core with no output, so exit code 3 is invisible"
     - "A missing Azure endpoint or deployment leaves rows without vectors"
+    - "The da-brain CLI parses its flags with argparse, because typer is not an approved dependency"
+    - "anthropic.transform_schema moves numeric bounds into descriptions, so the extractor checks them itself"
+    - "httpx2 arrives as a dependency of anthropic"
+    - "Tests set DA_BRAIN_EXTRACTOR=off, so no test reads the Keychain or calls the Claude API"
+    - "The core passes expand and hops to hybrid_search only when expand is true"
+    - "An unknown DA_BRAIN_EXTRACTOR value stops the core with exit code 2"
 
 pipeline:
   templateVersion: "1.0.0"
@@ -160,7 +174,7 @@ pipeline:
 
 metadata:
   createdAt: "2026-11-28"
-  updatedAt: "2026-11-28"
+  updatedAt: "2026-12-05"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-implement"
