@@ -83,6 +83,23 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Complete: P1 (2026-11-29T21:45:01Z)
 - P1 exchange (Q-001): Q: Accept the two version-file pack suites as expected failures? / A: Yes, option 1 (2026-12-05T10:41:12Z).
 
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-05T10:42:43Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Model tier | primary and cheaper |
+| Skills loaded | ravintio-implement |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `pending` |
+- Batches: five, from the execution plan's concurrency plan.
+- Library audit: `argparse` is on the Python avoid list. The CLI keeps `argparse`, because `typer` is not an approved dependency. `quirks.md` records it.
+- Departure: U3 and U4 run inline. Each is a config edit with one check.
+
 ## Summary (filled at ship, P4)
 
 | Metric | Value |
