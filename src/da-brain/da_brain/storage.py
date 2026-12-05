@@ -38,7 +38,7 @@ SCHEMA_VERSION = 2
 
 # Stored vectors are float32, so a cosine of exactly the threshold can come back a few
 # millionths short. This slack keeps "at the threshold" a match.
-_SIMILARITY_SLACK = 1e-6
+SIMILARITY_SLACK = 1e-6
 _MIN_HOPS, _MAX_HOPS = 1, 3
 
 log = logging.getLogger("da_brain.storage")
@@ -195,10 +195,11 @@ def _normalise_text(text: str) -> str:
     return _EDGE_NOISE.sub("", normalise_name(text))
 
 
-def _cosine_distance(a: list[float], b: list[float]) -> float:
+def cosine_similarity(a: list[float], b: list[float]) -> float:
+    """Cosine similarity of two vectors, 0.0 when either has no length."""
     dot = sum(x * y for x, y in zip(a, b, strict=True))
     norm = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
-    return 1.0 if norm == 0.0 else 1.0 - dot / norm
+    return 0.0 if norm == 0.0 else dot / norm
 
 
 class Storage:
@@ -454,7 +455,7 @@ class Storage:
     def _python_nearest(conn: sqlite3.Connection, vector: list[float], limit: int) -> list[int]:
         scored: list[tuple[float, int]] = []
         for chunk_id, blob in conn.execute("select chunk_id, embedding from chunk_vec_py"):
-            scored.append((_cosine_distance(vector, _unpack_vector(blob)), chunk_id))
+            scored.append((1.0 - cosine_similarity(vector, _unpack_vector(blob)), chunk_id))
         scored.sort()
         return [chunk_id for _, chunk_id in scored[:limit]]
 
@@ -656,9 +657,9 @@ class Storage:
 
     def find_similar_memory(self, vector: list[float], threshold: float) -> str | None:
         """Return the memory with a chunk at cosine similarity ``threshold`` or more, closest first."""
-        best_id, best_similarity = None, threshold - _SIMILARITY_SLACK
+        best_id, best_similarity = None, threshold - SIMILARITY_SLACK
         for memory_id, stored in self._memory_vectors():
-            similarity = 1.0 - _cosine_distance(vector, stored)
+            similarity = cosine_similarity(vector, stored)
             if similarity >= best_similarity:
                 best_id, best_similarity = memory_id, similarity
         return best_id

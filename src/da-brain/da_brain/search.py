@@ -67,16 +67,12 @@ def _expanded_results(storage: Storage, direct: list[dict[str, Any]], limit: int
                       hops: int) -> list[dict[str, Any]]:
     """Memories reached through shared entities from the direct memory hits, nearest first."""
     seeds = [r["id"] for r in direct if r["type"] == "memory"]
-    seen = {r["id"] for r in direct}
+    room = limit - len(direct)
     expanded: list[dict[str, Any]] = []
-    for hit in storage.expand_memories(seeds, hops):
-        if len(direct) + len(expanded) >= limit:
-            break
+    for hit in storage.expand_memories(seeds, hops)[:max(room, 0)]:
         memory = storage.get_memory(hit.memory_id)
-        if hit.memory_id in seen or memory is None:
-            continue
-        seen.add(hit.memory_id)
-        expanded.append(_memory_result(memory, 0.0, hit.hops, hit.via))
+        if memory is not None:
+            expanded.append(_memory_result(memory, 0.0, hit.hops, hit.via))
     return expanded
 
 
