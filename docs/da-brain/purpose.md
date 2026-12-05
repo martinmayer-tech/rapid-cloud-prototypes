@@ -31,9 +31,9 @@ da-brain is a local second brain for Claude. It stores requests, answers, and me
 | Core service | `da-brain-core` | Owns `brain.db`, the journal, and the vault. Serves the core API on a Unix socket. Runs the extractor thread. |
 | MCP adapter | `da-brain-mcp` | A thin client of the core. Claude Desktop and Claude Code start it over stdio. |
 | Hook client | `da-brain-hook` | A thin client of the core. Claude Code runs it on `UserPromptSubmit` and `Stop`. |
-| Command line | `da-brain` | A thin client of the core. `ask` calls Claude Opus 5.5. `status` shows the extraction counts. |
+| CLI | `da-brain` | A thin client of the core. `ask` calls Claude Opus 5.5. `status` shows the extraction counts. |
 
-Only the core writes `brain.db`, `journal/`, and `vault/` (ADR-0002). The adapter, the hook client, and the command line call the core API, and each one starts the core when none runs.
+Only the core writes `brain.db`, `journal/`, and `vault/` (ADR-0002). The adapter, the hook client, and the CLI call the core API, and each one starts the core when none runs.
 
 ## What it does not do
 
@@ -46,7 +46,7 @@ Only the core writes `brain.db`, `journal/`, and `vault/` (ADR-0002). The adapte
 
 ## Data and cost
 
-All data sits in `~/.da-brain/`, or in the folder that `DA_BRAIN_HOME` names. Two services receive text. Azure OpenAI receives it for embedding. The Claude API receives each interaction for extraction, and each `da-brain ask` question with its results. The key never sits in a file. Embeddings cost under $2 a month at heavy use. Extraction and CLI answers add about $10 a month of Claude credit (`plan/current/cost-model.md`).
+All data sits in `~/.da-brain/`, or in the folder that `DA_BRAIN_HOME` names. Two services receive text. Azure OpenAI receives it for embedding. The Claude API receives each interaction for extraction, and each `da-brain ask` question with its results. The Claude API key never sits in a file. Embeddings cost under $2 a month at heavy use. Extraction and CLI answers add about $10 a month of Claude credit (`plan/current/cost-model.md`).
 
 ## Related documents
 

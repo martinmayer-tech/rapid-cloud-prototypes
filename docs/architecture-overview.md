@@ -37,7 +37,7 @@ flowchart LR
 
 The core API listens on a Unix socket at mode `0600`. No TCP port opens. Each write goes to a journal file first. One writer thread then embeds and stores it.
 
-An extractor thread runs inside the core. It takes interactions with extraction status `pending`, oldest first. It calls `claude-haiku-5-5` with structured output, drops duplicate candidates, and journals one `extraction` entry per interaction. The writer stores the memories, entities, relations, and the `done` status in one transaction. A missing key or a credit error sets the status `paused`, and the extractor retries at most once an hour. Storage and search keep working while it pauses.
+An extractor thread runs inside the core. It takes interactions with extraction status `pending`, oldest first. It calls `claude-haiku-5-5` with structured output, drops duplicate candidates, and journals one `extraction` entry per interaction. The writer stores the memories, entities, relations, and the `done` status in one transaction. A missing key, a bad key, or a credit error sets the status `paused`, and the extractor retries at most once an hour. Storage and search keep working while it pauses.
 
 The key provider reads the API key from the macOS Keychain, then from `ANTHROPIC_API_KEY`. The key lives in memory only.
 

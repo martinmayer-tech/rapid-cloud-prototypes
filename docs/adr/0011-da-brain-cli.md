@@ -47,7 +47,7 @@ US-004 asks for a terminal way to ask Claude with the brain's context, outside C
 - CLI answers feed the brain like any other interaction.
 
 **Negative:**
-- Each `ask` spends Opus credit, about 50 times the Haiku rate per token.
+- Each `ask` spends Opus credit, about 40 times the Haiku rate per token.
 
 **Risks:**
 - A fallback answer comes from another model. The CLI prints which model answered.

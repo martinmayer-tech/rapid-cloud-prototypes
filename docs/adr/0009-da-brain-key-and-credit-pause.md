@@ -34,7 +34,7 @@ The human pays for Claude through the Max plan's monthly API credit, with auto-r
 
 | Alternative | Pros | Cons | Why Rejected |
 |-------------|------|------|-------------|
-| Key in a `.env` file | Simple | A file holds the key | Breaks the security constraint |
+| Key in a `.env` file | No Keychain step | A file holds the key | Breaks the security constraint |
 | `ant auth login` profile | No key at all | Stores a token on disk, and Max credit needs a Console key | The design chose the Keychain |
 | Retry with backoff on credit errors | Recovers sooner | Each retry hits the API | One try an hour caps the noise |
 

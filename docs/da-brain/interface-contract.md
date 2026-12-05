@@ -224,4 +224,4 @@ If the endpoint or deployment is missing, the core still starts. Writes store wi
 | `pending/{session_id}.json` | hook client | The last prompt of a session |
 | `core.sock`, `core.lock` | core | The socket (mode `0600`) and the lock file |
 | `brain.db.v1.bak` | core | A copy of a version 1 brain, taken once before the upgrade to version 2. Mode `0600`. |
-| `core.log` | core | Rotating log. No request or output text, no exception message, and no key. Extraction events: `extraction_done`, `extraction_paused`, `extraction_failed`. |
+| `core.log` | core | Rotating log. No request or output text, no exception message, and no key. Extraction events: `extraction_done`, `extraction_paused`, `extraction_failed`, `extraction_error`. |

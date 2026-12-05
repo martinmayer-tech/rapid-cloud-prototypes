@@ -41,4 +41,5 @@ The full registers are `plan/_archive/0000007-da-brain-core-2026-11-29/risk-regi
 - An interaction marked `failed` never gets another extraction (backlog entry 0000046).
 - Expansion can return nothing when direct hits fill the limit (backlog entry 0000042).
 - Extraction can lag up to one hour after the credit renews, and a wrong key pauses extraction until the human fixes it.
-- The extractor is the only code path that sends interaction text to the Claude API. Entity names merge when two different things share a normalised name.
+- The extractor sends each full interaction to the Claude API. `da-brain ask` also sends its top 5 results, which can hold interaction snippets.
+- Entity names merge when two different things share a normalised name.

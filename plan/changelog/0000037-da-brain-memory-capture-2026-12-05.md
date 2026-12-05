@@ -15,7 +15,7 @@ version: "0.2.0"
 ## What changed
 
 - REQ-001: a background extractor thread in the core takes `pending` interactions, oldest first. It calls `claude-haiku-5-5` with structured output, drops duplicates at cosine 0.92, and journals one `extraction` entry per interaction. Each memory lands once.
-- REQ-002: a key provider reads the API key from the macOS Keychain, then from `ANTHROPIC_API_KEY`. With no key or on a credit error, extraction pauses and retries at most once an hour. Storage and search keep working.
+- REQ-002: a key provider reads the API key from the macOS Keychain, then from `ANTHROPIC_API_KEY`. With no key, a bad key, or a credit error, extraction pauses and retries at most once an hour. Storage and search keep working.
 - REQ-003: entities, memory links, and relations live in `brain.db`. `GET /v1/search` and the MCP tool `search_brain` take `expand` and `hops` (1 to 3). Results carry `hops` and `via`.
 - REQ-004: a `da-brain` command has `ask` and `status`. `ask` answers on `claude-opus-5-5` with brain context and logs the pair tagged `cli`. `status` shows extraction counts from `GET /v1/health`.
 - REQ-005: `ruff` joins the dev group and runs in `.github/workflows/da-brain.yml` before `pytest`.
@@ -84,7 +84,7 @@ Release 1 stores whole interactions, but nothing turns them into memories, links
 
 - 0000042 (`plan/backlog/0000042-da-brain-expansion-room/`): expansion gets no room when direct hits fill the limit. A working embedder returns `limit` direct hits, so `da-brain ask` rarely sees a linked memory. Found by the batch 3 reviewer.
 - 0000045 (`plan/backlog/0000045-da-brain-split-storage/`): `storage.py` holds 684 lines, over the 300-line guideline. The build log recorded 674 lines at U1, and the file has grown since.
-- 0000046 (`plan/backlog/0000046-da-brain-re-extract-failed/`): re-extraction of a `failed` interaction, which REQ-007 left out of scope.
+- 0000046 (`plan/backlog/0000046-da-brain-re-extract-failed/`): re-extraction of a `failed` interaction, which the release 2 scope leaves out.
 
 ## Recommended Improvements
 

@@ -1,6 +1,6 @@
 # da-brain
 
-A local second brain for Claude. It stores requests, answers, and memories, extracts memories and an entity graph in the background, and serves them over MCP and the `da-brain` command. See `docs/da-brain/` for the run guide and the design.
+A local second brain for Claude. It stores requests, answers, and memories, and serves them over MCP and the `da-brain` command. The core extracts memories and an entity graph in the background. See `docs/da-brain/` for the run guide and the design.
 
 | Script | Use |
 |--------|-----|

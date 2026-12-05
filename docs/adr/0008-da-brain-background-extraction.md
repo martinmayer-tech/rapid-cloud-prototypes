@@ -33,7 +33,7 @@ Release 1 stores whole interactions. Release 2 turns each one into short memorie
 
 | Alternative | Pros | Cons | Why Rejected |
 |-------------|------|------|-------------|
-| Extract inside `POST /v1/interactions` | Simple | Logging waits on the API | Breaks the durability target |
+| Extract inside `POST /v1/interactions` | No thread and no status column | Logging waits on the API | Breaks the durability target |
 | A separate extractor process | Isolates crashes | A second writer, or a second socket client | ADR-0002 names one writer |
 | Message Batches API | Half price | Results arrive up to 24 hours later | Memories should appear within the session |
 | A strict tool with `tool_choice` `auto` | Works on older models | The model may skip the tool | Kept as the fallback for assumption A-002 |
@@ -48,7 +48,7 @@ Release 1 stores whole interactions. Release 2 turns each one into short memorie
 
 **Positive:**
 - Logging stays as fast as release 1.
-- A crash or restart resumes from the `pending` status, and the journal stops doubles.
+- A crash or restart resumes from the `pending` status, and the unique journal request id stops a second store of one extraction.
 
 **Negative:**
 - Every interaction goes to the Claude API a second time (R-014).

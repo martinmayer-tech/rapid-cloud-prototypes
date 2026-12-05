@@ -31,7 +31,7 @@ The core extracts memories from every logged interaction on its own, in the back
 - Write one idea in each memory, as a full sentence.
 - Add a few lower-case tags, such as `python` or `da-brain`.
 - Do not save passing chat, guesses, or anything the human did not confirm.
-- Do not save the same fact twice. The extractor drops duplicates, but a clear memory is better than two.
+- Do not save the same fact twice. The extractor drops its own duplicates, but `save_memory` stores every call.
 
 ## Never save secrets
 
