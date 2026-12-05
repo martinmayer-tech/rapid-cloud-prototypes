@@ -19,15 +19,24 @@ PROJECT_LIMIT = 20
 _WORD = re.compile(r"\w+")
 
 
-def hybrid_search(storage: Storage, embedder: Embedder, query: str, limit: int = 10) -> dict[str, Any]:
+def hybrid_search(storage: Storage, embedder: Embedder, query: str, limit: int = 10, *,
+                  expand: bool = False, hops: int = 2) -> dict[str, Any]:
     """Return ``{"results": [...], "vector": bool}`` per the OpenAPI ``SearchResponse``.
 
     Keyword and vector hits merge by reciprocal rank fusion. Each owner row
     scores ``1 / (RRF_K + rank)`` per list, using its best chunk rank. If the
     query has no words, or the embedder fails, only keyword hits count and
     ``vector`` is False. ``limit`` is clamped to 1 through 50.
+
+    Every result carries ``hops`` and ``via``: 0 and ``[]`` for a direct hit.
+    With ``expand``, memories linked to the direct memory hits through shared
+    entities, up to ``hops`` steps (1 through 3), follow the direct hits with
+    score 0.0, until ``limit`` results. A ``hops`` outside 1 through 3 raises
+    ``ValueError`` naming ``hops``.
     """
     limit = max(1, min(MAX_LIMIT, limit))
+    if expand and not 1 <= hops <= 3:
+        raise ValueError("hops: must be between 1 and 3")
     if not _WORD.search(query):
         return {"results": [], "vector": False}
 
@@ -48,7 +57,27 @@ def hybrid_search(storage: Storage, embedder: Embedder, query: str, limit: int =
     results = [r for key, score in scores.items() if (r := _result(storage, key, score))]
     results.sort(key=lambda r: r["timestamp"], reverse=True)
     results.sort(key=lambda r: r["score"], reverse=True)
-    return {"results": results[:limit], "vector": used_vector}
+    results = results[:limit]
+    if expand:
+        results += _expanded_results(storage, results, limit, hops)
+    return {"results": results, "vector": used_vector}
+
+
+def _expanded_results(storage: Storage, direct: list[dict[str, Any]], limit: int,
+                      hops: int) -> list[dict[str, Any]]:
+    """Memories reached through shared entities from the direct memory hits, nearest first."""
+    seeds = [r["id"] for r in direct if r["type"] == "memory"]
+    seen = {r["id"] for r in direct}
+    expanded: list[dict[str, Any]] = []
+    for hit in storage.expand_memories(seeds, hops):
+        if len(direct) + len(expanded) >= limit:
+            break
+        memory = storage.get_memory(hit.memory_id)
+        if hit.memory_id in seen or memory is None:
+            continue
+        seen.add(hit.memory_id)
+        expanded.append(_memory_result(memory, 0.0, hit.hops, hit.via))
+    return expanded
 
 
 def _best_rank_per_row(hits: list[ChunkHit]) -> dict[tuple[str, str], int]:
@@ -68,15 +97,21 @@ def _result(storage: Storage, key: tuple[str, str], score: float) -> dict[str, A
         memory = storage.get_memory(owner_id)
         if memory is None:
             return None
-        return {"type": "memory", "id": memory.id, "timestamp": memory.created_at,
-                "snippet": memory.content[:SNIPPET_CHARS], "score": float(score),
-                "category": memory.category}
+        return _memory_result(memory, score)
     interaction = storage.get_interaction(owner_id)
     if interaction is None:
         return None
     text = f"{interaction.user_request} {interaction.assistant_output}"
     return {"type": "interaction", "id": interaction.id, "timestamp": interaction.timestamp,
-            "snippet": text[:SNIPPET_CHARS], "score": float(score), "category": None}
+            "snippet": text[:SNIPPET_CHARS], "score": float(score), "category": None,
+            "hops": 0, "via": []}
+
+
+def _memory_result(memory: MemoryRow, score: float, hops: int = 0,
+                   via: list[str] | None = None) -> dict[str, Any]:
+    return {"type": "memory", "id": memory.id, "timestamp": memory.created_at,
+            "snippet": memory.content[:SNIPPET_CHARS], "score": float(score),
+            "category": memory.category, "hops": hops, "via": via or []}
 
 
 def _memory_dict(memory: MemoryRow) -> dict[str, Any]:

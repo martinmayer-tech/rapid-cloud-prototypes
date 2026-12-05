@@ -69,16 +69,22 @@ def build_server(client: CoreClient) -> MCPServer:
             raise _tool_error(exc) from None
 
     @app.tool()
-    def search_brain(query: str, limit: int = 10) -> dict[str, Any]:
+    def search_brain(query: str, limit: int = 10, expand: bool = False, hops: int = 2) -> dict[str, Any]:
         """Search the user's brain for past memories and interactions.
 
         Call it before you answer when earlier context may help, such as the
         user's projects, preferences, or past decisions. It matches by keyword
         and by meaning. Returns ranked results with type, id, timestamp, and a
         snippet. The limit is 1 to 50.
+
+        Set expand to true to also find memories linked to the hits through
+        shared entities (people, projects, tools). Each expanded result has
+        hops, the entity steps from a hit, and via, the entity names on the
+        path. Expanded results come after direct hits. The hops value is 1 to
+        3, default 2, and applies only when expand is true.
         """
         try:
-            return client.search(query, limit=limit)
+            return client.search(query, limit=limit, expand=expand, hops=hops)
         except (CoreValidationError, CoreUnavailable) as exc:
             raise _tool_error(exc) from None
 
