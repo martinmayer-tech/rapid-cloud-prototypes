@@ -12,8 +12,6 @@ from __future__ import annotations
 
 import json
 import logging
-import math
-import re
 import threading
 import time
 import uuid
@@ -29,7 +27,7 @@ from da_brain import keys
 from da_brain.embedder import Embedder, EmbeddingError
 from da_brain.journal import Journal
 from da_brain.models import CATEGORIES, ENTITY_TYPES, MAX_MEMORY_CHARS, Category, EntityType, InteractionRow
-from da_brain.storage import Storage, _normalise_text
+from da_brain.storage import SIMILARITY_SLACK, Storage, _normalise_text, cosine_similarity
 from da_brain.writer import Writer
 
 log = logging.getLogger("da_brain.extractor")
@@ -41,12 +39,9 @@ MAX_MEMORIES = 10
 DUPLICATE_THRESHOLD = 0.92
 THREAD_NAME = "da-brain-extractor"
 
-# Float rounding can leave a cosine of exactly the threshold a few millionths short.
-_SIMILARITY_SLACK = 1e-6
 # Interactions the extractor skips (submitted, or already in the journal) are read past, up to this many.
 _SCAN_LIMIT = 100
 _STOP_JOIN_SECONDS = 30
-_DATA_TAG = re.compile(r"<(/?(?:interaction|request|answer)>)", re.IGNORECASE)
 
 RESULT_IDLE, RESULT_DONE, RESULT_PAUSED = "idle", "done", "paused"
 RESULT_FAILED, RESULT_WAITING = "failed", "waiting"
@@ -159,15 +154,9 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
 
-def _cosine(a: list[float], b: list[float]) -> float:
-    dot = sum(x * y for x, y in zip(a, b, strict=True))
-    norm = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
-    return dot / norm if norm else 0.0
-
-
 def _neutralise(text: str) -> str:
     """Stop interaction text from opening or closing the data tags it sits in."""
-    return _DATA_TAG.sub(r"&lt;\1", text)
+    return text.replace("<", "&lt;")
 
 
 def _is_transient(exc: anthropic.APIError) -> bool:
@@ -206,6 +195,8 @@ class Extractor:
         self._pause_seconds = pause_seconds
         self._paused_until: float | None = None
         self._submitted: set[str] = set()
+        # Validated model output waiting for its journal write, so a retry never pays for a second call.
+        self._outputs: dict[str, _Output] = {}
         self._client: Any = None
         self._client_key: str | None = None
         self._first_run = True
@@ -243,9 +234,9 @@ class Extractor:
 
     def run_once(self) -> str:
         if self._first_run:
-            self._first_run = False
             # A restart forgets the pause, so paused interactions would wait forever. Try them again.
             self.storage.resume_paused()
+            self._first_run = False
         if self._paused_until is not None:
             if self._clock() < self._paused_until:
                 return RESULT_WAITING
@@ -254,24 +245,29 @@ class Extractor:
         interaction = self._next_interaction()
         if interaction is None:
             return RESULT_IDLE
-        key = self._key_provider()
-        if key is None:
-            return self._pause(interaction.id, "no_key")
-        try:
-            output = self._extract(key, interaction.user_request, interaction.assistant_output)
-        except _Refused:
-            return self._fail(interaction.id, "refusal", "none")
-        except _InvalidOutput as exc:
-            return self._fail(interaction.id, "invalid_output", type(exc.__cause__ or exc).__name__)
-        except anthropic.APIError as exc:
-            return self._handle_api_error(interaction.id, exc)
+        output = self._outputs.get(interaction.id)
+        if output is None:
+            key = self._key_provider()
+            if key is None:
+                return self._pause(interaction.id, "no_key")
+            try:
+                output = self._extract(key, interaction.user_request, interaction.assistant_output)
+            except _Refused:
+                return self._fail(interaction.id, "refusal", "none")
+            except _InvalidOutput as exc:
+                return self._fail(interaction.id, "invalid_output", type(exc.__cause__ or exc).__name__)
+            except anthropic.APIError as exc:
+                return self._handle_api_error(interaction.id, exc)
+            self._outputs[interaction.id] = output
         kept = self._dedupe(output.memories[:MAX_MEMORIES])
         self._journal(interaction.id, kept)
+        del self._outputs[interaction.id]
         return RESULT_DONE
 
     def _next_interaction(self) -> InteractionRow | None:
         pending = self.storage.pending_interactions(limit=len(self._submitted) + _SCAN_LIMIT)
         self._submitted &= {row.id for row in pending}
+        self._outputs = {i: o for i, o in self._outputs.items() if i in {row.id for row in pending}}
         for row in pending:
             request_id = self._request_id(row.id)
             if (row.id not in self._submitted and not self.journal.contains(request_id)
@@ -322,6 +318,9 @@ class Extractor:
     def _handle_api_error(self, interaction_id: str, exc: anthropic.APIError) -> str:
         if keys.is_credit_error(exc):
             return self._pause(interaction_id, "credit")
+        if isinstance(exc, anthropic.APIStatusError) and exc.status_code in (401, 403):
+            # A bad or revoked key fails every call. Pause like a missing key instead of burning the queue.
+            return self._pause(interaction_id, "auth")
         if _is_transient(exc):
             log.warning("event=extraction_failed interaction_id=%s reason=transient error=%s",
                         interaction_id, type(exc).__name__)
@@ -365,8 +364,8 @@ class Extractor:
     def _duplicate_by_vector(self, vector: list[float], kept: list[_Kept]) -> bool:
         if self.storage.find_similar_memory(vector, DUPLICATE_THRESHOLD) is not None:
             return True
-        return any(k.vector is not None and _cosine(vector, k.vector) >= DUPLICATE_THRESHOLD - _SIMILARITY_SLACK
-                   for k in kept)
+        floor = DUPLICATE_THRESHOLD - SIMILARITY_SLACK
+        return any(k.vector is not None and cosine_similarity(vector, k.vector) >= floor for k in kept)
 
     # --- journal ------------------------------------------------------------
 
