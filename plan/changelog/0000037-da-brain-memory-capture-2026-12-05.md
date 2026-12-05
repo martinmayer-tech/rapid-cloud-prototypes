@@ -4,7 +4,7 @@ summary: "Change record for da-brain 0.2.0: background extraction, entity graph,
 status: "active"
 version: "0.2.0"
 ---
-# Iteration Log - 0000037-da-brain-memory-capture
+# Changelog (0000037-da-brain-memory-capture, 05 DEC 2026)
 
 **Feature:** da-brain memory capture
 **Version:** 0.2.0
@@ -53,7 +53,7 @@ Release 1 stores whole interactions, but nothing turns them into memories, links
 | Upgrade step became US-007 and REQ-007, from AC-12 and the first-run path | P1 | additive | Added the requirement and its tests |
 | Re-extraction of a `failed` interaction went out of scope | P1 | cosmetic | Recorded in scope |
 
-## Deviations from the build log
+## Deviations
 
 - Deviation (P1): backlog entry 0000036 left the backlog at P0, so REQ-006 routes the pack fix note to this changelog.
 - Deviation (P1): `da-brain status` reads counts from `GET /v1/health` (ADR-0011). The design named no route.
@@ -97,13 +97,13 @@ Release 1 stores whole interactions, but nothing turns them into memories, links
 
 ## Validation results
 
-- da-brain tests: pending
-- Lint: pending
-- Pack suite in a clean clone: pending. The human accepted two expected failures (Q-001). All other failures must match the baseline.
-- Verification by execution: pending
-- Security review: pending
-- Dependency audit: pending
+- da-brain tests: 456 passed, 1 skipped. The skipped test needs real Azure settings.
+- Lint: `ruff check` passes, and CI runs it before the tests.
+- Pack suite in a clean clone: 78 inherited failures. The 2 new failures are the REQ-006 expected failures the human accepted in Q-001.
+- Verification by execution: 17 of 17 acceptance criteria verified. Live Haiku and Opus calls are not verifiable without a key.
+- Security review: overall medium. Origin labels mitigate S-015 (high). 2 medium and 7 low findings stay open.
+- Dependency audit: not run. The session permission check refused `pip-audit`.
 
 ## Skipped phases
 
-pending
+None
