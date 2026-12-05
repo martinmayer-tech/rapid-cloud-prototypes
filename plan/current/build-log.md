@@ -193,7 +193,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `pending` |
 - In progress: P3 batch 1: library audit, semantic coverage, lint, pack suite in a clean clone, security review, execution verification, docs edit pass (2026-12-05T11:18:27Z)
 - Check: library audit: pass. The install holds no avoided library. `argparse` (stdlib) and the transitive `requests` keep their recorded quirks (2026-12-05T11:19:29Z)
-- Check: semantic coverage: pass. All 20 acceptance criteria of REQ-001 to REQ-007 map to a named test (2026-12-05T11:19:29Z)
+- Check: semantic coverage: pass. All 17 acceptance criteria of REQ-001 to REQ-007 map to a named test (2026-12-05T11:19:29Z)
 - Check: lint: pass. `uv run ruff check` exits 0. Typecheck: none declared for the stack (2026-12-05T11:19:29Z)
 - Check: archetype gates: pass. No gates installed (2026-12-05T11:19:29Z)
 
