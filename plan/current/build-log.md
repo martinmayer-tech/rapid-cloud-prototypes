@@ -99,6 +99,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Batches: five, from the execution plan's concurrency plan.
 - Library audit: `argparse` is on the Python avoid list. The CLI keeps `argparse`, because `typer` is not an approved dependency. `quirks.md` records it.
 - Departure: U3 and U4 run inline. Each is a config edit with one check.
+- RED: U4 (2026-12-05T10:42:55Z)
+- GREEN: U4 (2026-12-05T10:43:07Z)
+- Done: U4 (content, inline, none, 2026-12-05T10:43:07Z)
+
+- Tests run: REQ-006: tests/test_pipeline_fixes.py, test-0000319, test-0000394, test-0000378, test-0000420 (2026-12-05T10:43:07Z)
 
 ## Summary (filled at ship, P4)
 
