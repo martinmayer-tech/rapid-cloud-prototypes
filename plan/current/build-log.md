@@ -111,6 +111,10 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-005: tests/test_lint.py, tests/test_client.py (2026-12-05T10:43:59Z)
 - Deviation: U3 also wrapped two long lines in `tests/test_client.py` for ruff and added `tests/test_lint.py`. The execution plan lists both. Locked versions: `anthropic` 2.17.0, `ruff` 0.17.6.
 
+- Departure: each code unit runs as one TDD track subagent that loads test-writer, implementer, and refactor in sequence. One fresh-context reviewer per batch runs the improvement loop for the batch's units.
+- In progress: U1 TDD track (2026-12-05T10:44:07Z)
+- In progress: U2 TDD track (2026-12-05T10:44:07Z)
+
 ## Summary (filled at ship, P4)
 
 | Metric | Value |
