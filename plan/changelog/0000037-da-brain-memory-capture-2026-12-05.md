@@ -21,6 +21,7 @@ version: "0.2.0"
 - REQ-005: `ruff` joins the dev group and runs in `.github/workflows/da-brain.yml` before `pytest`.
 - REQ-006: pipeline fixes, described below.
 - REQ-007: the core backs up a release 1 brain to `brain.db.v1.bak` and upgrades it to schema version 2. Existing interactions get status `pending`.
+- S-015 mitigation (4280202): every search result carries `origin` (`saved`, `extracted`, or `logged`). Recent context leaves out extracted preferences and decisions. `search_brain` prefixes memory snippets with `(extracted, unverified) ` or `(saved) `, and `brain://recent-context` lines carry the same label. The CLI header shows `origin`, and its system prompt says extracted, unverified items do not count as confirmed instructions. `tests/test_origin.py` adds 5 tests, for 457 in all.
 - Living docs: component registry, dependency graph, architecture overview, decisions index, and API index describe the release 2 system. ADR-0007 to ADR-0011 are in the decisions index with status proposed.
 - Data flow change: each interaction now also goes to the Claude API for extraction. The run guide states this.
 
@@ -66,6 +67,7 @@ Release 1 stores whole interactions, but nothing turns them into memories, links
 - Deviation (U5): the request sends `anthropic.transform_schema(SCHEMA)`, which moves `maxItems` and number bounds into descriptions. Pydantic checks the bounds, and the extractor keeps 10 memories at most. The first `run_once` resumes paused rows after a restart. A quarantined extraction entry never triggers a second call.
 - Deviation (batch 3 review): a 401 or 403 now pauses the queue like a missing key, instead of failing each interaction. REQ-001 and ADR-0009 match.
 - Rework (REQ-001): a plain 429 or a 408 after the SDK retries marked the interaction `failed` for good. Both now leave it `pending`. REQ-001 and ADR-0008 match.
+- Deviation (P3, S-015): the security review rated S-015 High, so 4280202 added `origin` to the search results and the recent context rule. REQ-003 and R-022 match. The MCP adapter adds the snippet prefix, and `GET /v1/search` stays unprefixed.
 - Rework (REQ-009): the release 1 health test expected the old body. It now expects the `extraction` counts.
 
 ## Self-Correct Log

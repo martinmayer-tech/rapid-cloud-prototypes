@@ -32,3 +32,4 @@ Each quirk below holds in the code today.
 | 23 | A restart forgets the pause timer. | The first extractor pass moves every `paused` interaction back to `pending`, so a restart tries again at once. | `da_brain/extractor.py` |
 | 24 | An entity keeps the first spelling and type it met. A name that only a relation mentions gets the type `other`. | A later memory cannot correct a type. Different things with one normalised name merge. | `da_brain/storage.py` |
 | 25 | Expansion breaks a tie between two paths to a memory by the JSON text of the path. | The `via` list is stable between runs, and it is not always the most meaningful path. | `da_brain/storage.py` |
+| 26 | The MCP adapter adds the `(extracted, unverified) ` and `(saved) ` snippet prefix. The core adds none. | `GET /v1/search` snippets stay unprefixed, and only `search_brain` output carries the prefix. `origin` is in both. | `da_brain/mcp_server.py`, `da_brain/search.py` |

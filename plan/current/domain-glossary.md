@@ -32,3 +32,4 @@ Release 1 terms stay in force, as recorded in `plan/_archive/0000007-da-brain-co
 | Key provider | The function that reads the Claude API key from the Keychain, else the environment | | da-brain |
 | Max API credit | The monthly Claude API credit that comes with the human's Claude Max plan | | da-brain |
 | CLI | The `da-brain` command with `ask` and `status` | | da-brain |
+| Origin | The label on a search result that says where it came from: `saved` for a memory that a person or Claude saved, `extracted` for a memory that the extractor stored, `logged` for an interaction. An extracted memory reads as unverified (S-015) | | da-brain |

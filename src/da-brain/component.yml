@@ -126,16 +126,16 @@ risk:
     - "R-020 Upgrade damages a 0.1.0 brain"
 
 quality:
-  # The numbers count tests by file, not a coverage percentage. 452 tests in all.
+  # The numbers count tests by file, not a coverage percentage. 457 tests in all.
   # unit: storage, embedder, search, search expand, vault, config, config files, scaffold,
   #   auth hint, keys, extractor, upgrade, lint, pipeline fixes.
-  # integration: core, core v2, hook, client, CLI, extraction durability, and the MCP tests
+  # integration: core, core v2, hook, client, CLI, extraction durability, origin, and the MCP tests
   #   that use an in-process server.
   # e2e: real core processes (durability) and the stdio subprocess test.
   # One test skips unless DA_BRAIN_AZURE_ENDPOINT is set. See docs/da-brain/test-coverage.md.
   testCoverage:
     unit: 301
-    integration: 142
+    integration: 147
     e2e: 9
   techDebt:
     - "0000021 An MCP adapter does not restart a core that dies after it starts"
@@ -166,6 +166,7 @@ quality:
     - "Tests set DA_BRAIN_EXTRACTOR=off, so no test reads the Keychain or calls the Claude API"
     - "The core passes expand and hops to hybrid_search only when expand is true"
     - "An unknown DA_BRAIN_EXTRACTOR value stops the core with exit code 2"
+    - "The MCP adapter adds the (extracted, unverified) and (saved) snippet prefix, and GET /v1/search snippets stay unprefixed"
 
 pipeline:
   templateVersion: "1.0.0"

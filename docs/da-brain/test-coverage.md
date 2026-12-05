@@ -3,7 +3,7 @@
 **Component:** da-brain
 **Feature:** 0000007-da-brain-core, 0000037-da-brain-memory-capture
 
-Run the suite with `cd src/da-brain && uv run pytest -q`. Run `uv run ruff check` first, as CI does. The count below comes from `uv run pytest --collect-only -q`, which collected 452 tests in 22 files for release 0.2.0. Release 0.1.0 collected 254. This documentation unit did not run the suite, so the file holds no pass count.
+Run the suite with `cd src/da-brain && uv run pytest -q`. Run `uv run ruff check` first, as CI does. The count below comes from `uv run pytest --collect-only -q`, which collected 457 tests in 23 files for release 0.2.0. Release 0.1.0 collected 254. This documentation unit did not run the suite, so the file holds no pass count.
 
 The skipped test is `test_req_010_azure_service_embeds_two_short_texts`. It calls Azure OpenAI and skips unless you set `DA_BRAIN_AZURE_ENDPOINT`. Every other test runs offline with the fake embedder and a guard that blocks outside network access. The fixture in `tests/conftest.py` sets `DA_BRAIN_EXTRACTOR=off`, so no test reads the Keychain or calls the Claude API. Extractor, key, and CLI tests use a fake `security` script and fake clients that raise real SDK exceptions.
 
@@ -26,6 +26,7 @@ The count comes from `pytest --collect-only`, so a parametrised test counts once
 | `tests/test_client.py` | 17 | Core client, core start, racing adapters, `expand` and `hops` |
 | `tests/test_search_expand.py` | 16 | Expanded search: hops, via, ranking, limit |
 | `tests/test_mcp.py` | 13 | MCP tools, resource, errors, stdio subprocess, `expand` and `hops` |
+| `tests/test_origin.py` | 5 | S-015: `origin` on results, recent context rule, MCP prefix, CLI label |
 | `tests/test_durability.py` | 8 | First start, restart, exit code 3, `SIGKILL` replay, no TCP listener, log privacy |
 | `tests/test_upgrade.py` | 8 | The version 1 to 2 upgrade, the backup, idempotence |
 | `tests/test_extraction_durability.py` | 7 | Logging never waits, a crash stores each memory once, vault and status failures |
@@ -35,7 +36,7 @@ The count comes from `pytest --collect-only`, so a parametrised test counts once
 | `tests/test_repo_scaffold.py` | 3 | Product id, layout instruction, backlog index |
 | `tests/test_lint.py` | 3 | The `ruff` config and the CI step |
 | `tests/test_pipeline_fixes.py` | 3 | `version-files.txt` and the `edited` trigger |
-| **Total** | **452** | |
+| **Total** | **457** | |
 
 ## Tests by requirement, release 0.2.0
 
@@ -45,7 +46,7 @@ Test names keep the prefix `test_req_00n` from release 1, so the prefix does not
 |-------------|-------|-------|-----------------------------|
 | REQ-001 memory extractor | 62 and the extractor setting tests | `test_extractor.py` (55), `test_extraction_durability.py` (7), `test_core_v2.py`, `test_storage.py` | AC-1 one call for each interaction. AC-2 duplicates at 0.92 never store. AC-3 logging never waits and each memory lands once. |
 | REQ-002 key and credit safety | 30 and the pause tests | `test_keys.py` (30), `test_extractor.py` | AC-1 pause and resume. AC-2 Keychain first, then the environment. AC-3 no key in the log. |
-| REQ-003 entity graph | 16 and the storage, route, client, and MCP tests | `test_search_expand.py` (16), `test_storage.py`, `test_core_v2.py`, `test_client.py`, `test_mcp.py` | AC-1 normalised entities. AC-2 two-hop expansion. AC-3 the `hops` bound returns 422. |
+| REQ-003 entity graph | 16 and the storage, route, client, and MCP tests | `test_search_expand.py` (16), `test_origin.py` (5), `test_storage.py`, `test_core_v2.py`, `test_client.py`, `test_mcp.py` | AC-1 normalised entities. AC-2 two-hop expansion. AC-3 the `hops` bound returns 422. |
 | REQ-004 CLI | 19 and the health tests | `test_cli.py` (19), `test_core_v2.py` | AC-1 ask answers and logs. AC-2 exit codes 2, 3, and 4. AC-3 status. |
 | REQ-005 Python lint | 3 | `test_lint.py` | AC-1 the config and the CI step |
 | REQ-006 pipeline fixes | 3 | `test_pipeline_fixes.py` | AC-1 the version check. AC-2 the `edited` trigger. |
@@ -74,7 +75,7 @@ The release 1 requirements keep their files. The `test_req_00n` prefix counts te
 | Type | Tests | Files |
 |------|-------|-------|
 | unit | 301 | `test_storage.py`, `test_extractor.py`, `test_keys.py`, `test_embedder.py`, `test_search.py`, `test_vault.py`, `test_search_expand.py`, `test_upgrade.py`, `test_config.py`, `test_config_files.py`, `test_repo_scaffold.py`, `test_auth_hint.py`, `test_lint.py`, `test_pipeline_fixes.py` |
-| integration | 142 | `test_core.py`, `test_core_v2.py`, `test_hook.py`, `test_client.py`, `test_cli.py`, `test_extraction_durability.py`, and 12 tests in `test_mcp.py` |
+| integration | 147 | `test_core.py`, `test_core_v2.py`, `test_hook.py`, `test_client.py`, `test_cli.py`, `test_extraction_durability.py`, `test_origin.py`, and 12 tests in `test_mcp.py` |
 | e2e | 9 | `test_durability.py` and the stdio subprocess test in `test_mcp.py` |
 
 ## Gaps

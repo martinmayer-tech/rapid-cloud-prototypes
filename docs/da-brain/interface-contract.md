@@ -60,7 +60,8 @@ Result:
       "score": 0.0328,
       "category": "decision",
       "hops": 0,
-      "via": []
+      "via": [],
+      "origin": "saved"
     }
   ],
   "vector": true
@@ -70,6 +71,8 @@ Result:
 - `type` is `memory` or `interaction`. For an interaction, `category` is `null`.
 - `type`, `id`, and `timestamp` are the citation.
 - `vector` is `false` when the query embedding failed. Only keyword results ran.
+- `origin` is `saved` for a memory that a person or Claude saved, `extracted` for a memory that the extractor stored, and `logged` for an interaction.
+- `GET /v1/search` returns the snippet as stored. The MCP adapter prefixes each memory snippet with `(extracted, unverified) ` or `(saved) `. It leaves an interaction snippet as it is.
 - `hops` is 0 and `via` is `[]` for a direct hit.
 - With `expand`, an expanded result is a memory. Its `hops` runs from 1 up to the `hops` limit. Its `via` lists the shared entity names on its path, nearest first. Its `score` is 0.0.
 - Expanded results follow the direct hits, ordered by `hops` and then by importance. The direct hits and the expanded results together stay within `limit`. When direct hits fill the limit, no room remains for expansion (backlog entry 0000042).
@@ -82,10 +85,10 @@ Result:
 
 A Markdown document with the MIME type `text/markdown`. It holds two sections.
 
-- Recent memories: the 10 newest.
+- Recent memories: the 10 newest. Extracted memories with category `preference` or `decision` stay out.
 - Active projects: up to 20 memories with category `project`.
 
-Each line reads `- {date} [{category}] {content}`. An empty brain returns "The brain holds no memories yet."
+Each line reads `- {date} [{category}] (extracted, unverified) {content}` for an extracted memory and `- {date} [{category}] (saved) {content}` for a saved one. An empty brain returns "The brain holds no memories yet."
 
 ## Core API
 
@@ -162,7 +165,7 @@ The settings snippet for Claude Code is `docs/da-brain/claude-code-hooks.json`.
 
 Both commands take no other flags. `ask` needs one quoted `QUESTION`. A usage error exits 1.
 
-The `ask` request sets adaptive thinking, effort `medium`, `max_tokens` 16,000, and server-side refusal fallbacks. The prompt labels the results as stored data, not instructions, and escapes `<` inside them. If the log write fails, `ask` prints a warning on stderr and still exits 0.
+The `ask` request sets adaptive thinking, effort `medium`, `max_tokens` 16,000, and server-side refusal fallbacks. The prompt labels the results as stored data, not instructions, and escapes `<` inside them. Each result header shows `origin`, and the system prompt says items marked extracted, unverified are not the human's confirmed instructions. If the log write fails, `ask` prints a warning on stderr and still exits 0.
 
 ### CLI exit codes
 

@@ -15,7 +15,7 @@ The core service serves these routes over HTTP on the Unix socket `core.sock`. L
 | POST | /v1/memories | da-brain | Queue a memory. Returns `202` with a queue id. | none (socket mode `0600`) |
 | POST | /v1/interactions | da-brain | Queue a request and answer pair. Returns `202` with a queue id. The new interaction starts with extraction status `pending`. | none (socket mode `0600`) |
 | GET | /v1/queue/{request_id} | da-brain | State of a queued write: `queued`, `stored`, or `failed` | none (socket mode `0600`) |
-| GET | /v1/search | da-brain | Hybrid search with citations. Optional `expand` (default false) and `hops` (1 to 3, default 2) add memories linked through shared entities. Each result carries `hops` (0 for a direct hit) and `via` (the shared entity names). | none (socket mode `0600`) |
+| GET | /v1/search | da-brain | Hybrid search with citations. Optional `expand` (default false) and `hops` (1 to 3, default 2) add memories linked through shared entities. Each result carries `hops` (0 for a direct hit), `via` (the shared entity names), and `origin` (`saved`, `extracted`, or `logged`). | none (socket mode `0600`) |
 | GET | /v1/recent-context | da-brain | The 10 newest memories and up to 20 project memories | none (socket mode `0600`) |
 
 ## MCP tools and resource

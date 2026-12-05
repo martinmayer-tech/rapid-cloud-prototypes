@@ -23,6 +23,9 @@ As a Claude user, I let Claude find memories linked through shared entities, so 
 - `GET /v1/search` gains `expand` (boolean, default false) and `hops` (1 to 3, default 2). The core checks `hops` whenever a request sends it, even with `expand` false. With `expand` true, the core runs hybrid search first. A breadth-first walk then follows memory to entity to memory links, up to `hops` steps from each memory hit. It runs one query per hop and keeps a visited set.
 - Each expanded result carries `hops` (its distance) and `via` (the names of the shared entities on the path). Expanded memories rank after the direct hits, by distance and then importance. The total stays within `limit`.
 - The MCP tool `search_brain` gains `expand` and `hops` and passes them on.
+- Every search result carries `origin`. The value is `saved` for a saved memory, `extracted` for an extractor memory, and `logged` for an interaction (S-015, 4280202).
+- Recent context leaves out extracted memories with category `preference` or `decision`, so planted text cannot pass as a confirmed preference. Each remaining memory carries `origin` (S-015).
+- The MCP adapter prefixes each memory snippet from `search_brain` with `(extracted, unverified) ` or `(saved) `. Each `brain://recent-context` line carries the same label (S-015).
 
 ## Acceptance Criteria
 - [ ] AC-1: Normalised entities and relations (brief AC-5)
