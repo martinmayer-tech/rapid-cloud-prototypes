@@ -28,7 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, Validation
 from da_brain import keys
 from da_brain.embedder import Embedder, EmbeddingError
 from da_brain.journal import Journal
-from da_brain.models import CATEGORIES, ENTITY_TYPES, MAX_MEMORY_CHARS, Category, EntityType
+from da_brain.models import CATEGORIES, ENTITY_TYPES, MAX_MEMORY_CHARS, Category, EntityType, InteractionRow
 from da_brain.storage import Storage, _normalise_text
 from da_brain.writer import Writer
 
@@ -266,7 +266,7 @@ class Extractor:
         self._journal(interaction.id, kept)
         return RESULT_DONE
 
-    def _next_interaction(self):
+    def _next_interaction(self) -> InteractionRow | None:
         pending = self.storage.pending_interactions(limit=len(self._submitted) + _SCAN_LIMIT)
         self._submitted &= {row.id for row in pending}
         for row in pending:
