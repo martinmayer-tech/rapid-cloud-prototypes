@@ -198,6 +198,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Check: archetype gates: pass. No gates installed (2026-12-05T11:19:29Z)
 - Check: docs edit pass: 1 cycle, 27 docs reviewed, 10 changed in `8db61d5`. `prose-check.mjs` exits 0 (2026-12-05T11:21:18Z)
 - Deviation: domain glossary: Pause now names a rejected key, to match `extractor.py` (2026-12-05T11:21:18Z)
+- Check: security review: rating high. 1 high (S-015), 2 medium, 7 low, 2 info. `pip-audit` did not run, because the session permission check refused it (2026-12-05T11:24:13Z)
+- Blocked: P3: 1 unmitigated high security finding, S-015. Extracted memories reach search and recent context with no review (2026-12-05T11:24:13Z)
 
 ## Summary (filled at ship, P4)
 
