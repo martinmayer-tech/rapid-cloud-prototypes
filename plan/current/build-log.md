@@ -196,6 +196,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Check: semantic coverage: pass. All 17 acceptance criteria of REQ-001 to REQ-007 map to a named test (2026-12-05T11:19:29Z)
 - Check: lint: pass. `uv run ruff check` exits 0. Typecheck: none declared for the stack (2026-12-05T11:19:29Z)
 - Check: archetype gates: pass. No gates installed (2026-12-05T11:19:29Z)
+- Check: docs edit pass: 1 cycle, 27 docs reviewed, 10 changed in `8db61d5`. `prose-check.mjs` exits 0 (2026-12-05T11:21:18Z)
+- Deviation: domain glossary: Pause now names a rejected key, to match `extractor.py` (2026-12-05T11:21:18Z)
 
 ## Summary (filled at ship, P4)
 

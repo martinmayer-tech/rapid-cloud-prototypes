@@ -28,7 +28,7 @@ Release 1 terms stay in force, as recorded in `plan/_archive/0000007-da-brain-co
 | Expansion | Following memory to entity to memory links from search hits, up to a number of hops | expanded search | da-brain |
 | Hop | One step from a memory through a shared entity to another memory | | da-brain |
 | Credit error | An API response that says the account has no credit or hit its spend limit | | da-brain |
-| Pause | The extractor state after a missing key or a credit error, with no API call for one hour | | da-brain |
+| Pause | The extractor state after a missing key, a rejected key (401 or 403), or a credit error, with no API call for one hour | | da-brain |
 | Key provider | The function that reads the Claude API key from the Keychain, else the environment | | da-brain |
 | Max API credit | The monthly Claude API credit that comes with the human's Claude Max plan | | da-brain |
 | CLI | The `da-brain` command with `ask` and `status` | | da-brain |
