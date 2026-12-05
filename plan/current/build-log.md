@@ -215,16 +215,31 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Acceptance evidence: plan/current/acceptance-evidence.md, autonomous run (2026-12-05T11:59:32Z)
 - Complete: P3 (2026-12-05T11:59:32Z)
 
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-05T12:00:11Z` |
+| End | `2026-12-05T12:00:28Z` |
+| Wall clock | `0` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship, ravintio-retrospective |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `Changelog, archive, build report, version 0.2.0, PR` |
+- Blocked: P4: build-log-check fails on the P2 start against P1 commit `6ca0fe5`, the known false positive in backlog 0000034 (2026-12-05T12:00:35Z)
+
 ## Summary (filled at ship, P4)
 
 | Metric | Value |
 |--------|-------|
-| Total phases completed | `pending` |
-| Total wall clock | `pending` |
-| Total agents spawned | `pending` |
-| Total MCP calls | `pending` |
-| Phases using parallelism | `pending` |
-| Primary tier agent calls | `pending` |
-| Cheaper tier agent calls | `pending` |
-| Self-corrections | `pending` |
-| Phases skipped | `pending` |
+| Total phases completed | `5` |
+| Total wall clock | `204` |
+| Total agents spawned | `16` |
+| Total MCP calls | `0` |
+| Phases using parallelism | `P2, P3` |
+| Primary tier agent calls | `2` |
+| Cheaper tier agent calls | `14` |
+| Self-corrections | `3 (REQ-001, REQ-009, REQ-003)` |
+| Phases skipped | `0` |
