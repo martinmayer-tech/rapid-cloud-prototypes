@@ -10,6 +10,7 @@ plan/.prefix-misses.log
 .venv/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 *.pyc
 
 # da-brain data folders, if a test or a person points DA_BRAIN_HOME inside the repo

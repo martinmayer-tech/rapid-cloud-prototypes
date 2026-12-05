@@ -132,7 +132,7 @@ Units: U1 storage, schema v2, and graph storage (REQ-007, REQ-003). U2 key provi
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U3 | none | `src/da-brain/pyproject.toml`, `src/da-brain/uv.lock`, `.gitignore`, `.github/workflows/da-brain.yml` | 1 | none | `src/da-brain/.venv` |
+| U3 | none | `src/da-brain/pyproject.toml`, `src/da-brain/uv.lock`, `.gitignore`, `.github/workflows/da-brain.yml`, `src/da-brain/tests/test_lint.py`, `src/da-brain/tests/test_client.py` | 1 | none | `src/da-brain/.venv` |
 | U4 | none | `ravintio-zero/version-files.txt`, `.github/workflows/ravintio.yml`, `src/da-brain/tests/test_pipeline_fixes.py` | 1 | none | none |
 | U1 | U3 | `src/da-brain/da_brain/storage.py`, `src/da-brain/da_brain/models.py`, `src/da-brain/tests/test_storage.py`, `src/da-brain/tests/test_upgrade.py` | 2 | none | none |
 | U2 | U3 | `src/da-brain/da_brain/keys.py`, `src/da-brain/tests/test_keys.py` | 2 | none | none |

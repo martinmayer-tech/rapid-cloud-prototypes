@@ -5,6 +5,7 @@ description = "A local second brain for Claude: stores and searches requests, an
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic~=2.17.0",
     "azure-identity~=1.27.0",
     "mcp~=2.3.0",
     "openai~=3.60.0",
@@ -16,10 +17,12 @@ dependencies = [
 da-brain-core = "da_brain.core:main"
 da-brain-mcp = "da_brain.mcp_server:main"
 da-brain-hook = "da_brain.hook:main"
+da-brain = "da_brain.cli:main"
 
 [dependency-groups]
 dev = [
     "pytest~=9.2.0",
+    "ruff~=0.17.6",
 ]
 
 [build-system]
@@ -37,3 +40,10 @@ markers = [
     "slow: takes more than a few seconds.",
 ]
 addopts = "-ra"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

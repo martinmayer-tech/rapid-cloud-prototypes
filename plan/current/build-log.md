@@ -104,6 +104,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U4 (content, inline, none, 2026-12-05T10:43:07Z)
 
 - Tests run: REQ-006: tests/test_pipeline_fixes.py, test-0000319, test-0000394, test-0000378, test-0000420 (2026-12-05T10:43:07Z)
+- RED: U3 (2026-12-05T10:43:17Z)
+- GREEN: U3 (2026-12-05T10:43:59Z)
+- Done: U3 (config, inline, none, 2026-12-05T10:43:59Z)
+
+- Tests run: REQ-005: tests/test_lint.py, tests/test_client.py (2026-12-05T10:43:59Z)
+- Deviation: U3 also wrapped two long lines in `tests/test_client.py` for ruff and added `tests/test_lint.py`. The execution plan lists both. Locked versions: `anthropic` 2.17.0, `ruff` 0.17.6.
 
 ## Summary (filled at ship, P4)
 
