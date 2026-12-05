@@ -199,6 +199,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Check: docs edit pass: 1 cycle, 27 docs reviewed, 10 changed in `8db61d5`. `prose-check.mjs` exits 0 (2026-12-05T11:21:18Z)
 - Deviation: domain glossary: Pause now names a rejected key, to match `extractor.py` (2026-12-05T11:21:18Z)
 - Check: security review: rating high. 1 high (S-015), 2 medium, 7 low, 2 info. `pip-audit` did not run, because the session permission check refused it (2026-12-05T11:24:13Z)
+- Tests run: pack suite in a clean clone: feature 396 passed, 78 failed. Regression 17 passed, 2 failed. 28 PowerShell suites skipped, because pwsh is absent (2026-12-05T11:35:16Z)
+- Check: baseline: 78 inherited. The 2 new failures are the REQ-006 expected failures from Q-001: test-0000378-req-001 and test-0000420-req-001 (2026-12-05T11:35:16Z)
+- Check: execution verification: 17 of 17 criteria verified, 0 failed. Live Haiku and Opus calls are not-verifiable without a key (2026-12-05T11:35:16Z)
 - Blocked: P3: 1 unmitigated high security finding, S-015. Extracted memories reach search and recent context with no review (2026-12-05T11:24:13Z)
 
 ## Summary (filled at ship, P4)
