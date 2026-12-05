@@ -180,6 +180,13 @@ class Writer:
         except OSError as exc:
             log.error("event=quarantine_failed request_id=%s error=%s",
                       entry.request_id, type(exc).__name__)
+        if entry.kind == "extraction":
+            # Without this the interaction stays pending and nothing ever retries it.
+            try:
+                self.storage.set_extraction_status(entry.payload["interaction_id"], "failed")
+            except Exception as exc:  # noqa: BLE001 - a status failure must not stop the writer
+                log.error("event=status_failed_update_failed request_id=%s error=%s",
+                          entry.request_id, type(exc).__name__)
 
     # --- storing ------------------------------------------------------------
 

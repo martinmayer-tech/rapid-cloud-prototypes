@@ -151,3 +151,38 @@ def test_req_001_an_extractor_is_a_plain_object_until_started(rig_factory) -> No
     rig = rig_factory(FakeClient(ok([])))
     assert isinstance(rig.extractor, Extractor)
     assert not any(t.name == "da-brain-extractor" for t in threading.enumerate())
+
+
+def test_req_001_an_extraction_the_writer_cannot_store_marks_the_interaction_failed(
+        rig_factory, monkeypatch: pytest.MonkeyPatch) -> None:
+    rig = rig_factory(FakeClient(ok([memory("never stored")])))
+    ident = rig.add(1)
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("store broke")
+
+    monkeypatch.setattr(rig.writer, "_store_extraction", boom)
+    assert rig.extractor.run_once() == "done"
+    assert rig.writer.drain(10)
+    assert rig.storage.extraction_status(ident) == "failed"
+    assert rig.journal.failed_contains(rig.extractor._request_id(ident))
+    assert rig.extractor.run_once() == "idle"
+    assert len(rig.client.calls) == 1
+
+
+def test_req_001_a_status_write_failure_in_the_writer_fail_path_is_logged_and_survived(
+        rig_factory, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.DEBUG)
+    rig = rig_factory(FakeClient(ok([memory("never stored")])))
+    rig.add(1)
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("secret detail")
+
+    monkeypatch.setattr(rig.writer, "_store_extraction", boom)
+    monkeypatch.setattr(rig.storage, "set_extraction_status", boom)
+    rig.extractor.run_once()
+    assert rig.writer.drain(10)
+    text = "\n".join(r.getMessage() for r in caplog.records)
+    assert "event=status_failed_update_failed" in text and "error=RuntimeError" in text
+    assert "secret detail" not in text
