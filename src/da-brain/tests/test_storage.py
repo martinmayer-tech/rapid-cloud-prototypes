@@ -576,6 +576,15 @@ def test_req_001_resume_paused_moves_paused_to_pending(store: Storage) -> None:
     assert store.resume_paused() == 0
 
 
+def test_req_002_pause_pending_pauses_every_pending_interaction_and_returns_the_count(store: Storage) -> None:
+    for n in (1, 2, 3):
+        _add_interaction(store, n)
+    store.set_extraction_status("int-2", "done")
+    assert store.pause_pending() == 2
+    assert [store.extraction_status(f"int-{n}") for n in (1, 2, 3)] == ["paused", "done", "paused"]
+    assert store.pause_pending() == 0
+
+
 def test_req_001_extraction_counts_include_zeros(store: Storage) -> None:
     assert store.extraction_counts() == dict.fromkeys(EXTRACTION_STATUSES, 0)
     for n in (1, 2, 3):

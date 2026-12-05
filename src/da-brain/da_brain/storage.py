@@ -562,6 +562,12 @@ class Storage:
             return conn.execute("update interactions set extraction_status = 'pending' "
                                 "where extraction_status = 'paused'").rowcount
 
+    def pause_pending(self) -> int:
+        """Move every pending interaction to paused. Return how many moved."""
+        with self._transaction() as conn:
+            return conn.execute("update interactions set extraction_status = 'paused' "
+                                "where extraction_status = 'pending'").rowcount
+
     def extraction_counts(self) -> dict[str, int]:
         counts = dict.fromkeys(EXTRACTION_STATUSES, 0)
         with self._lock:
