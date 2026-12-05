@@ -121,6 +121,14 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U2 TDD track (code, primary, high, 2026-12-05T10:47:41Z)
 - Deviation: U2 review found the SDK's 402 `linked_organization_spend_limit_reached`, the error a Max-linked organisation returns. `is_credit_error` now treats any 402, and a 429 with a spend-limit `error_code`, as a credit error. REQ-002 and ADR-0009 match (2026-12-05T10:47:41Z).
 - Tests run: REQ-002: tests/test_keys.py, 27 passed (2026-12-05T10:47:41Z)
+- GREEN: U1 (2026-12-05T10:48:16Z)
+
+- Done: U1 TDD track (code, primary, high, 2026-12-05T10:50:22Z)
+- Tests run: REQ-007, REQ-003: tests/test_storage.py, tests/test_upgrade.py, tests/test_keys.py, 124 passed (2026-12-05T10:50:22Z)
+- Deviation: U1 updated four release 1 storage tests that assumed schema version 1. The backup goes through a `.v1.bak.partial` file. `storage.py` holds 674 lines, over the 300-line guideline. U9 files it as tech debt.
+- In progress: U5 TDD track (2026-12-05T10:50:22Z)
+- In progress: U6 TDD track (2026-12-05T10:50:22Z)
+- In progress: batch 2 improvement reviewer (2026-12-05T10:50:22Z)
 
 ## Summary (filled at ship, P4)
 
