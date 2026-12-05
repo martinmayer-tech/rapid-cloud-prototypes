@@ -13,8 +13,9 @@ Contract for U5:
 - ``main()``: read Settings from the environment, create the data folder at
   0700, take ``core.lock`` with ``fcntl.flock`` (exit code 3 with a message on
   stderr if another core holds it), migrate, start the writer (which replays
-  and repairs), then serve on the socket and set it to mode 0600. Stop cleanly
-  on SIGTERM. Log to ``core.log`` (5 MB, 3 files), never request or output text.
+  and repairs), start the extractor unless ``DA_BRAIN_EXTRACTOR`` is ``off``, then serve on the socket and
+  set it to mode 0600. Stop cleanly on SIGTERM. Log to ``core.log`` (5 MB, 3 files), never request or
+  output text.
 
 Run it with ``python -m da_brain.core``.
 """
@@ -45,6 +46,7 @@ from starlette.routing import Route
 from da_brain import search
 from da_brain.config import Settings
 from da_brain.embedder import make_embedder
+from da_brain.extractor import Extractor
 from da_brain.journal import Journal
 from da_brain.models import InteractionCreate, MemoryCreate
 from da_brain.storage import Storage
@@ -59,6 +61,8 @@ LOG_BACKUPS = 3
 MAX_QUERY_CHARS = 2000
 DEFAULT_LIMIT = 10
 MAX_LIMIT = 50
+DEFAULT_HOPS = 2
+MAX_HOPS = 3
 
 log = logging.getLogger("da_brain.core")
 
@@ -132,6 +136,7 @@ def create_app(settings, storage, embedder, journal, writer):
             "status": "ok",
             "schema_version": storage.schema_version(),
             "pending_writes": journal.count(),
+            "extraction": storage.extraction_counts(),
         })
 
     def queue_status(request: Request) -> JSONResponse:
@@ -160,7 +165,24 @@ def create_app(settings, storage, embedder, journal, writer):
                 return _invalid("limit must be a whole number.", "limit")
             if not 1 <= limit <= MAX_LIMIT:
                 return _invalid("limit must be between 1 and 50.", "limit")
-        return JSONResponse(search.hybrid_search(storage, embedder, query, limit))
+        raw_expand = request.query_params.get("expand")
+        expand = False
+        if raw_expand is not None:
+            if raw_expand.lower() not in ("true", "false"):
+                return _invalid("expand must be true or false.", "expand")
+            expand = raw_expand.lower() == "true"
+        raw_hops = request.query_params.get("hops")
+        hops = DEFAULT_HOPS
+        if raw_hops is not None:
+            try:
+                hops = int(raw_hops)
+            except ValueError:
+                return _invalid("hops must be a whole number.", "hops")
+            if not 1 <= hops <= MAX_HOPS:
+                return _invalid("hops must be between 1 and 3.", "hops")
+        # hops only matters when expanding, so a plain search keeps the two-argument call.
+        options = {"expand": True, "hops": hops} if expand else {}
+        return JSONResponse(search.hybrid_search(storage, embedder, query, limit, **options))
 
     def recent_context(request: Request) -> JSONResponse:
         return JSONResponse(search.recent_context(storage))
@@ -240,8 +262,22 @@ class _Server(uvicorn.Server):
                 signal.signal(sig, handler)
 
 
+def start_extractor(settings: Settings, storage, embedder, journal, writer) -> Extractor | None:
+    """Start the background extractor, unless ``DA_BRAIN_EXTRACTOR`` is ``off``."""
+    if settings.extractor == "off":
+        log.info("event=extractor_off")
+        return None
+    extractor = Extractor(storage, embedder, journal, writer)
+    extractor.start()  # logs event=extractor_start
+    return extractor
+
+
 def main() -> None:
-    settings = Settings.from_env()
+    try:
+        settings = Settings.from_env()
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(EXIT_BAD_CONFIG)
     os.umask(0o077)
     settings.ensure_home()
     for directory in (settings.journal_dir, settings.vault_dir, settings.pending_dir):
@@ -266,9 +302,12 @@ def main() -> None:
     log.info("event=core_start pid=%d schema_version=%d embedder=%s",
              os.getpid(), schema_version, settings.embedder)
     writer.start()
+    extractor = start_extractor(settings, storage, embedder, journal, writer)
     try:
         server.run()
     finally:
+        if extractor is not None:
+            extractor.stop()
         writer.stop()
         storage.close()
         settings.socket_path.unlink(missing_ok=True)
