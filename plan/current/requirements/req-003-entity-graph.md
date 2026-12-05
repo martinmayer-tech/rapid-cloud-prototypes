@@ -20,7 +20,7 @@ As a Claude user, I let Claude find memories linked through shared entities, so 
 - It returns relations as subject, predicate, and object names.
 - A normalised name is lower case, with edge whitespace removed and inner whitespace collapsed to one space. An entity stores once per normalised name, keeping the first spelling and type.
 - Each memory links to its entities in `memory_entities`. A relation stores once per subject, predicate, and object, with `source_memory_id`.
-- `GET /v1/search` gains `expand` (boolean, default false) and `hops` (1 to 3, default 2). With `expand` true, the core runs hybrid search first. A recursive query then follows memory to entity to memory links, up to `hops` steps from each memory hit.
+- `GET /v1/search` gains `expand` (boolean, default false) and `hops` (1 to 3, default 2). The core checks `hops` whenever a request sends it, even with `expand` false. With `expand` true, the core runs hybrid search first. A breadth-first walk then follows memory to entity to memory links, up to `hops` steps from each memory hit. It runs one query per hop and keeps a visited set.
 - Each expanded result carries `hops` (its distance) and `via` (the names of the shared entities on the path). Expanded memories rank after the direct hits, by distance and then importance. The total stays within `limit`.
 - The MCP tool `search_brain` gains `expand` and `hops` and passes them on.
 

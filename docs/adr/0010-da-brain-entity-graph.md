@@ -1,6 +1,6 @@
 ---
 title: "ADR 0010: da-brain entity graph in SQLite"
-summary: "The core owns entity, link, and relation tables in brain.db and expands search with a recursive query up to 3 hops."
+summary: "The core owns entity, link, and relation tables in brain.db and expands search with a breadth-first walk up to 3 hops."
 status: "proposed"
 component: "da-brain"
 version: "0.2.0"
@@ -23,7 +23,7 @@ US-003 asks Claude to find memories linked through shared people, projects, and 
 - The core service owns the new tables. No other process writes them. This extends ADR-0002.
 - Entities key on a normalised name. The first spelling and type stay.
 - `GET /v1/search` and `search_brain` gain `expand` (default false) and `hops` (1 to 3, default 2).
-- Expansion uses one `WITH RECURSIVE` query from the memory hits, through `memory_entities`, with a depth limit and the first path to each memory.
+- Expansion walks breadth-first from the memory hits through `memory_entities`. It runs one query per hop and keeps a visited set, so a hub entity cannot multiply the paths. Each memory keeps its first path. A single `WITH RECURSIVE` query grew exponentially through a hub, so the walk replaced it in P2.
 - Expanded memories rank after direct hits, by hop count and then importance, within `limit`.
 
 ## Alternatives Considered

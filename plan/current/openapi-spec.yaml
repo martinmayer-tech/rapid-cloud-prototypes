@@ -120,7 +120,7 @@ paths:
         - name: hops
           in: query
           required: false
-          description: The most entity steps an expansion follows. Ignored unless expand is true.
+          description: The most entity steps an expansion follows. Checked whenever sent, used only when expand is true.
           schema:
             type: integer
             minimum: 1

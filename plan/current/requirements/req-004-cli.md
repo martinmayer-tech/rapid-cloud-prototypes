@@ -21,15 +21,16 @@ As the human, I ask a question from the terminal and get an answer that uses my 
 - It sends the question and the results to `claude-opus-5-5`, with the results labelled as stored data.
 - The request uses `thinking` `{type: "adaptive"}`, effort `medium`, and streaming with the final message.
 - It turns on server-side fallbacks: beta `server-side-fallback-2026-07-01` with `fallbacks` `"default"`.
-- It prints the answer text and a list of cited ids to stdout.
+- It prints the answer text, a `Sources:` line with the ids of every search result, and a `Model:` line to stdout.
 - It then logs the question and answer through `POST /v1/interactions`, with tag `cli` and session id `cli-{date}`.
 - Exit codes:
   - 0: an answer
-  - 1: any other error
+  - 1: any other error, including a usage error
   - 2: a missing key
   - 3: a credit error, as REQ-002 defines it
   - 4: a refusal after fallbacks
   - 5: the core is unavailable
+- If the log write fails after an answer, the CLI warns on stderr and still exits 0.
 - Each failure prints one line to stderr that names the cause and never the key.
 - `status` prints the schema version, counts of `pending`, `paused`, `failed`, and `done` interactions from `/v1/health`, and whether a key exists, as `key: present` or `key: missing`.
 

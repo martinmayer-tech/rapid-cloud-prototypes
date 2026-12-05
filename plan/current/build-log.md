@@ -168,6 +168,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Rework: REQ-009: the release 1 health test expected the old body. It now expects the `extraction` counts (2026-12-05T11:09:56Z)
 - Tests run: REQ-001, REQ-003, REQ-009: tests/test_core_v2.py, tests/test_core.py, tests/test_durability.py, tests/test_config.py, 76 passed (2026-12-05T11:09:56Z)
 - RED: U9 (2026-12-05T11:10:04Z)
+- Deviation: REQ-002, ADR-0009: a pause covers every pending interaction, and after the hour all resume with the first call as the probe (2026-12-05T11:14:48Z)
+- Deviation: REQ-003, ADR-0010, OpenAPI: expansion walks breadth-first, and the core checks `hops` even with `expand` false (2026-12-05T11:14:48Z)
+- Deviation: REQ-004: `Sources:` lists every result id, usage errors exit 1, and a failed log write still exits 0 (2026-12-05T11:14:48Z)
 
 ## Summary (filled at ship, P4)
 
