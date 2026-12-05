@@ -26,6 +26,7 @@ The human pays for Claude through the Max plan's monthly API credit, with auto-r
   - any 402. The Max plan's linked organisation answers 402 `linked_organization_spend_limit_reached` when it lacks credit.
   - a 429 whose `error_code` or message names a spend limit
   - a 400 whose message says the credit balance is too low
+- A 401 or 403 counts as no key, so a bad or revoked key never burns the queue.
 - On a credit error or no key, the extractor sets the interaction `paused` and makes no call for 1 hour. It then reads the key again and tries one paused interaction.
 - The client sets `max_retries` to 2. The SDK does not retry 400 or 402.
 

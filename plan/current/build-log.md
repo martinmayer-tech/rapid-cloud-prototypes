@@ -157,6 +157,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Improve: U1 cycle 1: expansion now walks breadth-first with a visited set, one query per hop. The hub test with 150 memories at 3 hops runs under 1 s. `_normalise_text` reuses `normalise_name` (2026-12-05T11:00:29Z)
 - Rework: REQ-001: a plain 429 or a 408 after the SDK retries marked the interaction `failed` for good. Both now leave it `pending`. REQ-001 and ADR-0008 match (2026-12-05T11:00:29Z)
 - Tests run: REQ-001, REQ-003: tests/test_extractor.py, tests/test_extraction_durability.py, tests/test_storage.py, tests/test_search_expand.py, 157 passed (2026-12-05T11:00:29Z)
+- RED: U7 (2026-12-05T11:02:27Z)
+- GREEN: U7 (2026-12-05T11:05:27Z)
+- Improve: U5, U6, U8: the batch 3 reviewer found two prompt-injection gaps and three extraction loss paths. One agent applies the fixes test-first (2026-12-05T11:05:19Z)
+- Deviation: REQ-001, ADR-0009: a 401 or 403 now pauses the queue like a missing key, instead of failing each interaction. (2026-12-05T11:05:19Z)
+- Deferred: expansion gets no room when direct hits fill the limit. Filed as backlog 0000042. (2026-12-05T11:05:19Z)
 
 ## Summary (filled at ship, P4)
 
