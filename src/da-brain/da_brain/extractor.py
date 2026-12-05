@@ -171,10 +171,13 @@ def _neutralise(text: str) -> str:
 
 
 def _is_transient(exc: anthropic.APIError) -> bool:
-    """A connection failure or a 5xx, after the SDK's own retries."""
+    """A connection failure, a timeout, a rate limit, or a 5xx, after the SDK's own retries.
+
+    A credit 429 never reaches here, because the credit check runs first.
+    """
     if isinstance(exc, anthropic.APIConnectionError):
         return True
-    return isinstance(exc, anthropic.APIStatusError) and exc.status_code >= 500
+    return isinstance(exc, anthropic.APIStatusError) and (exc.status_code in (408, 429) or exc.status_code >= 500)
 
 
 class Extractor:

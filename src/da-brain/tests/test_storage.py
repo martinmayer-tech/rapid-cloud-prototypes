@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import sqlite3
+import time
 
 import pytest
 
@@ -846,3 +847,17 @@ def test_req_003_expand_with_no_seeds_or_no_links_returns_empty(store: Storage) 
 def test_req_003_expand_rejects_hops_outside_one_to_three(store: Storage, hops: int) -> None:
     with pytest.raises(ValueError, match="hops"):
         store.expand_memories(["xmem-1"], hops=hops)
+
+
+def test_req_003_expand_through_a_hub_entity_stays_fast(store: Storage) -> None:
+    """150 memories share one entity. A path-per-row walk grows as N to the power of hops."""
+    _add_interaction(store, 1)
+    store.store_extraction("int-1", "2026-02-01T00:00:00Z", [
+        _extracted(n, f"hub memory {n}", entities=[("Claude", "tool"), (f"own-{n}", "other")])
+        for n in range(150)])
+    started = time.monotonic()
+    hits = store.expand_memories(["xmem-0"], hops=3)
+    assert time.monotonic() - started < 1.0
+    assert len(hits) == 149
+    assert {h.hops for h in hits} == {1}
+    assert all(h.via == ["Claude"] for h in hits)

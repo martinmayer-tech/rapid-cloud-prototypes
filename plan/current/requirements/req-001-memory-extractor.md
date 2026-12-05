@@ -24,7 +24,8 @@ As a Claude user, I have my interactions turned into memories in the background,
 - It drops a candidate whose embedding has cosine similarity of 0.92 or more to a stored memory or to an earlier candidate. When the embedder fails, it drops a candidate whose normalised text (lower case, single spaces, no edge punctuation) matches a stored memory.
 - It journals one `extraction` entry per interaction, with request id `uuid5(interaction_id, "extraction")`.
 - The writer stores an `extraction` entry in one transaction: the memories with `source_interaction_id`, their chunks, entities, relations, and the status `done`. It then writes one vault file per memory.
-- A refusal (`stop_reason` `refusal`), output that fails the schema, or an API error other than the REQ-002 cases sets the status `failed` and logs `extraction_failed`.
+- A refusal (`stop_reason` `refusal`), output that fails the schema, or another non-credit 4xx sets the status `failed` and logs `extraction_failed`.
+- A connection error, a timeout (408), a rate limit (429), or a 5xx after the SDK retries leaves the status `pending`. The extractor tries again on a later pass.
 - `extraction_done` logs the interaction id and the memory count only.
 
 ## Acceptance Criteria

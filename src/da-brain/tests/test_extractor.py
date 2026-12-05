@@ -417,6 +417,10 @@ def test_req_001_a_failed_extraction_marks_the_interaction_failed_and_keeps_it(
     pytest.param(connection_error(), id="connection"),
     pytest.param(_status_error(anthropic.InternalServerError, 500, {"type": "error", "error": {
         "type": "api_error", "message": "Internal server error"}}), id="500"),
+    pytest.param(_status_error(anthropic.RateLimitError, 429, {"type": "error", "error": {
+        "type": "rate_limit_error", "message": "Number of requests per minute."}}), id="429-rate-limit"),
+    pytest.param(_status_error(anthropic.APIStatusError, 408, {"type": "error", "error": {
+        "type": "timeout_error", "message": "Request timed out."}}), id="408"),
 ])
 def test_req_001_a_transient_error_leaves_the_interaction_pending_and_a_later_call_succeeds(
         make_rig, caplog: pytest.LogCaptureFixture, error: Exception) -> None:

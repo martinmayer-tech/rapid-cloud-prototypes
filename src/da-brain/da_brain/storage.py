@@ -152,34 +152,13 @@ _SCHEMA_V2 = (
     "create index if not exists ix_relations_object on relations(object_entity_id)",
 )
 
-_EXPAND_SQL = """
-    with recursive
-    seed(id) as (select value from json_each(:seeds)),
-    walk(memory_id, hops, via) as (
-        select linked.memory_id, 1, json_array(e.name)
-        from seed
-        join memory_entities own on own.memory_id = seed.id
-        join entities e on e.id = own.entity_id
-        join memory_entities linked on linked.entity_id = e.id and linked.memory_id <> own.memory_id
-        union all
-        select linked.memory_id, walk.hops + 1, json_insert(walk.via, '$[#]', e.name)
-        from walk
-        join memory_entities own on own.memory_id = walk.memory_id
-        join entities e on e.id = own.entity_id
-        join memory_entities linked on linked.entity_id = e.id and linked.memory_id <> own.memory_id
-        where walk.hops < :hops
-    ),
-    nearest as (
-        select memory_id, hops, via,
-               row_number() over (partition by memory_id order by hops, via) as position
-        from walk
-        where memory_id not in (select id from seed)
-    )
-    select nearest.memory_id, nearest.hops, nearest.via
-    from nearest
-    join memories m on m.id = nearest.memory_id
-    where nearest.position = 1
-    order by nearest.hops, m.importance_score desc, m.id
+# One breadth-first step: each frontier memory, a shared entity, and a linked memory.
+_EXPAND_STEP_SQL = """
+    select own.memory_id, e.name, linked.memory_id
+    from memory_entities own
+    join entities e on e.id = own.entity_id
+    join memory_entities linked on linked.entity_id = e.id and linked.memory_id <> own.memory_id
+    where own.memory_id in (select value from json_each(:frontier))
 """
 
 _MEMORY_COLUMNS = ("id, request_id, created_at, updated_at, category, content, "
@@ -213,7 +192,7 @@ _EDGE_NOISE = re.compile(r"^[\W_]+|[\W_]+$")
 
 def _normalise_text(text: str) -> str:
     """Lower case, single spaces, and no edge punctuation or whitespace."""
-    return _EDGE_NOISE.sub("", " ".join(text.lower().split()))
+    return _EDGE_NOISE.sub("", normalise_name(text))
 
 
 def _cosine_distance(a: list[float], b: list[float]) -> float:
@@ -644,10 +623,34 @@ class Storage:
             raise ValueError(f"hops: must be between {_MIN_HOPS} and {_MAX_HOPS}")
         if not seed_memory_ids:
             return []
+        # A breadth-first walk with a visited set. One query per hop keeps the cost linear
+        # in the links, where a path-per-row recursive query grows as N to the power of hops.
+        paths: dict[str, list[str]] = {memory_id: [] for memory_id in seed_memory_ids}
+        found: dict[str, tuple[int, list[str]]] = {}
+        frontier = list(paths)
         with self._lock:
-            rows = self._connection().execute(
-                _EXPAND_SQL, {"seeds": json.dumps(seed_memory_ids), "hops": hops}).fetchall()
-        return [ExpandedHit(memory_id=r[0], hops=r[1], via=json.loads(r[2])) for r in rows]
+            conn = self._connection()
+            for hop in range(1, hops + 1):
+                step: dict[str, list[str]] = {}
+                rows = conn.execute(_EXPAND_STEP_SQL, {"frontier": json.dumps(frontier)}).fetchall()
+                for source, entity_name, target in rows:
+                    if target in paths:
+                        continue
+                    via = paths[source] + [entity_name]
+                    # Keep the smallest path by its JSON text, so the choice is stable.
+                    if target not in step or json.dumps(via) < json.dumps(step[target]):
+                        step[target] = via
+                if not step:
+                    break
+                for target, via in step.items():
+                    paths[target] = via
+                    found[target] = (hop, via)
+                frontier = list(step)
+            importance = dict(conn.execute(
+                "select id, importance_score from memories where id in (select value from json_each(?))",
+                (json.dumps(list(found)),)).fetchall())
+        ordered = sorted(found, key=lambda m: (found[m][0], -importance.get(m, 0.0), m))
+        return [ExpandedHit(memory_id=m, hops=found[m][0], via=found[m][1]) for m in ordered]
 
     # --- duplicate lookups ----------------------------------------------------
 

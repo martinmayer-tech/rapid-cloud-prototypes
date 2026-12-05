@@ -21,6 +21,8 @@ Release 1 stores whole interactions. Release 2 turns each one into short memorie
 
 - An extractor thread in the core takes `pending` interactions, oldest first, one at a time.
 - It calls `claude-haiku-5-5` with `output_config.format` (a JSON schema) and `output_config.effort` `low`, non-streaming, `max_tokens` 4096.
+- It sends the schema through `anthropic.transform_schema`, which moves `maxItems` and number bounds into descriptions. Pydantic checks the bounds after the call.
+- A connection error, 408, 429, or 5xx leaves the interaction `pending` for a later pass.
 - It deduplicates candidates by embedding at cosine 0.92. When the embedder fails, it compares normalised text.
 - It journals one `extraction` entry per interaction, with request id `uuid5(interaction_id, "extraction")`. The unique `request_id` index makes a replay a no-op.
 - The writer stores the memories, chunks, entities, relations, and the status `done` in one transaction, then writes vault files.
