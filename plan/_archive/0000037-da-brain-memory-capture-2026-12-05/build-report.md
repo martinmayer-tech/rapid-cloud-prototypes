@@ -82,3 +82,5 @@ Breaches: 1. The gate reports and does not block. Counts come from marker lines 
 | content | inline | 1 | 0 |
 | docs | primary | 1 | 0 |
 | unclassified | unclassified | 0 | 3 |
+
+Retrospective: plan/retrospectives/0000037-da-brain-memory-capture-2026-12-06.md
