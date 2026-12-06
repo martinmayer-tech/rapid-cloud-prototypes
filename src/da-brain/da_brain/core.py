@@ -13,8 +13,9 @@ Contract for U5:
 - ``main()``: read Settings from the environment, create the data folder at
   0700, take ``core.lock`` with ``fcntl.flock`` (exit code 3 with a message on
   stderr if another core holds it), migrate, start the writer (which replays
-  and repairs), then serve on the socket and set it to mode 0600. Stop cleanly
-  on SIGTERM. Log to ``core.log`` (5 MB, 3 files), never request or output text.
+  and repairs), start the extractor unless ``DA_BRAIN_EXTRACTOR`` is ``off``, then serve on the socket and
+  set it to mode 0600. Stop cleanly on SIGTERM. Log to ``core.log`` (5 MB, 3 files), never request or
+  output text.
 
 Run it with ``python -m da_brain.core``.
 """
@@ -45,6 +46,7 @@ from starlette.routing import Route
 from da_brain import search
 from da_brain.config import Settings
 from da_brain.embedder import make_embedder
+from da_brain.extractor import Extractor
 from da_brain.journal import Journal
 from da_brain.models import InteractionCreate, MemoryCreate
 from da_brain.storage import Storage
@@ -59,6 +61,8 @@ LOG_BACKUPS = 3
 MAX_QUERY_CHARS = 2000
 DEFAULT_LIMIT = 10
 MAX_LIMIT = 50
+DEFAULT_HOPS = 2
+MAX_HOPS = 3
 
 log = logging.getLogger("da_brain.core")
 
@@ -73,6 +77,28 @@ def _now() -> str:
 
 def _invalid(message: str, field: str | None) -> JSONResponse:
     return JSONResponse({"error": message, "field": field}, status_code=422)
+
+
+def _int_param(raw: str | None, field: str, default: int, maximum: int) -> int | JSONResponse:
+    """Parse a whole-number query parameter between 1 and ``maximum``, or return the 422 response."""
+    if raw is None:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        return _invalid(f"{field} must be a whole number.", field)
+    if not 1 <= value <= maximum:
+        return _invalid(f"{field} must be between 1 and {maximum}.", field)
+    return value
+
+
+def _bool_param(raw: str | None, field: str) -> bool | JSONResponse:
+    """Parse ``true`` or ``false`` in any letter case, or return the 422 response."""
+    if raw is None:
+        return False
+    if raw.lower() not in ("true", "false"):
+        return _invalid(f"{field} must be true or false.", field)
+    return raw.lower() == "true"
 
 
 def _first_error(model: type[BaseModel], exc: ValidationError) -> tuple[str, str | None]:
@@ -132,6 +158,7 @@ def create_app(settings, storage, embedder, journal, writer):
             "status": "ok",
             "schema_version": storage.schema_version(),
             "pending_writes": journal.count(),
+            "extraction": storage.extraction_counts(),
         })
 
     def queue_status(request: Request) -> JSONResponse:
@@ -148,19 +175,19 @@ def create_app(settings, storage, embedder, journal, writer):
         return JSONResponse(body)
 
     def run_search(request: Request) -> JSONResponse:
-        query = request.query_params.get("q", "")
+        params = request.query_params
+        query = params.get("q", "")
         if not query or len(query) > MAX_QUERY_CHARS:
             return _invalid("q must hold 1 to 2000 characters.", "q")
-        raw_limit = request.query_params.get("limit")
-        limit = DEFAULT_LIMIT
-        if raw_limit is not None:
-            try:
-                limit = int(raw_limit)
-            except ValueError:
-                return _invalid("limit must be a whole number.", "limit")
-            if not 1 <= limit <= MAX_LIMIT:
-                return _invalid("limit must be between 1 and 50.", "limit")
-        return JSONResponse(search.hybrid_search(storage, embedder, query, limit))
+        limit = _int_param(params.get("limit"), "limit", DEFAULT_LIMIT, MAX_LIMIT)
+        hops = _int_param(params.get("hops"), "hops", DEFAULT_HOPS, MAX_HOPS)
+        expand = _bool_param(params.get("expand"), "expand")
+        for value in (limit, hops, expand):
+            if isinstance(value, JSONResponse):
+                return value
+        # hops only matters when expanding, so a plain search keeps the two-argument call.
+        options = {"expand": True, "hops": hops} if expand else {}
+        return JSONResponse(search.hybrid_search(storage, embedder, query, limit, **options))
 
     def recent_context(request: Request) -> JSONResponse:
         return JSONResponse(search.recent_context(storage))
@@ -240,8 +267,22 @@ class _Server(uvicorn.Server):
                 signal.signal(sig, handler)
 
 
+def start_extractor(settings: Settings, storage, embedder, journal, writer) -> Extractor | None:
+    """Start the background extractor, unless ``DA_BRAIN_EXTRACTOR`` is ``off``."""
+    if settings.extractor == "off":
+        log.info("event=extractor_off")
+        return None
+    extractor = Extractor(storage, embedder, journal, writer)
+    extractor.start()  # logs event=extractor_start
+    return extractor
+
+
 def main() -> None:
-    settings = Settings.from_env()
+    try:
+        settings = Settings.from_env()
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(EXIT_BAD_CONFIG)
     os.umask(0o077)
     settings.ensure_home()
     for directory in (settings.journal_dir, settings.vault_dir, settings.pending_dir):
@@ -266,9 +307,12 @@ def main() -> None:
     log.info("event=core_start pid=%d schema_version=%d embedder=%s",
              os.getpid(), schema_version, settings.embedder)
     writer.start()
+    extractor = start_extractor(settings, storage, embedder, journal, writer)
     try:
         server.run()
     finally:
+        if extractor is not None:
+            extractor.stop()
         writer.stop()
         storage.close()
         settings.socket_path.unlink(missing_ok=True)

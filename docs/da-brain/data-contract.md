@@ -2,15 +2,15 @@
 title: "Data Contract: da-brain"
 summary: "Defines the precise schema and relationships of data owned by this component."
 status: "draft"
-version: "0.1.0"
+version: "0.2.0"
 ---
 # Data Contract - da-brain
 
 **Skill:** [implement](../../.claude/skills/ravintio-implement/SKILL.md) (updated via migration proposals)
 **Component:** da-brain
-**Feature:** 0000007-da-brain-core
+**Feature:** 0000007-da-brain-core, 0000037-da-brain-memory-capture
 **Owner:** da-brain core service (ADR-0002)
-**Schema Version:** 1
+**Schema Version:** 2 from release 0.2.0 (M-002). Release 0.1.0 holds version 1.
 
 > This is the authoritative schema definition for this component's data. All times are UTC ISO-8601 text. All ids are UUID text.
 
@@ -27,10 +27,12 @@ version: "0.1.0"
 | user_request | TEXT | no | | |
 | assistant_output | TEXT | no | | |
 | tags | TEXT | no | `'[]'` | JSON array of tags |
+| extraction_status | TEXT | no | `'pending'` | `pending`, `done`, `paused`, or `failed`. Version 2. |
 
 **Indexes:**
 - `ux_interactions_request_id` unique on `request_id`
 - `ix_interactions_timestamp` on `timestamp`
+- `ix_interactions_extraction_status` on `extraction_status` (version 2)
 
 ### memories
 
@@ -84,6 +86,41 @@ External-content FTS5 index over `chunks.text`, with `content_rowid = id`. Trigg
 
 The core creates this table in place of `chunk_vec` only when the `sqlite-vec` extension fails to load (risk R-001). It holds `chunk_id INTEGER PRIMARY KEY` and `embedding BLOB`, and search computes cosine distance in Python.
 
+### entities (version 2)
+
+| Column | Type | Nullable | Default | Constraints |
+|--------|------|----------|---------|------------|
+| id | INTEGER | no | | PK, autoincrement |
+| name | TEXT | no | | The first spelling seen |
+| normalized_name | TEXT | no | | unique. Lower case, edge whitespace removed, inner whitespace collapsed. |
+| type | TEXT | no | | `person`, `project`, `tool`, `organisation`, `place`, or `other` |
+
+### memory_entities (version 2)
+
+| Column | Type | Nullable | Default | Constraints |
+|--------|------|----------|---------|------------|
+| memory_id | TEXT | no | | FK to `memories.id` |
+| entity_id | INTEGER | no | | FK to `entities.id` |
+
+**Keys and indexes:**
+- Primary key on `memory_id` and `entity_id`
+- `ix_memory_entities_entity` on `entity_id`
+
+### relations (version 2)
+
+| Column | Type | Nullable | Default | Constraints |
+|--------|------|----------|---------|------------|
+| id | INTEGER | no | | PK, autoincrement |
+| subject_entity_id | INTEGER | no | | FK to `entities.id` |
+| predicate | TEXT | no | | A short verb phrase |
+| object_entity_id | INTEGER | no | | FK to `entities.id` |
+| source_memory_id | TEXT | no | | FK to `memories.id` |
+
+**Keys and indexes:**
+- Unique on `subject_entity_id`, `predicate`, and `object_entity_id`
+- `ix_relations_subject` on `subject_entity_id`
+- `ix_relations_object` on `object_entity_id`
+
 ### schema_version
 
 | Column | Type | Nullable | Default | Constraints |
@@ -98,6 +135,7 @@ The core creates this table in place of `chunk_vec` only when the `sqlite-vec` e
 | `journal/{time_ns}-{request_id}.json` | One accepted write that the writer has not stored yet. The 20-digit zero-padded `time_ns` prefix makes file-name order equal arrival order. A write the writer cannot store moves to `journal/failed/`. |
 | `vault/memories/{category}/{date}-{id}.md` | One memory as Markdown with YAML frontmatter |
 | `pending/{session_id}.json` | The hook client's last prompt for a session. Owned by the hook client. |
+| `brain.db.v1.bak` | A copy of a version 1 `brain.db`, taken once before the upgrade to version 2. Mode `0600`. The core never overwrites it. |
 
 ## Invariants
 
@@ -107,6 +145,10 @@ The core creates this table in place of `chunk_vec` only when the `sqlite-vec` e
 - Every chunk with a non-null `model` has exactly one `chunk_vec` row, or one `chunk_vec_py` row in fallback mode.
 - `memories.updated_at` equals `created_at` until a later release adds updates.
 - Every memory has a vault file, after startup repair.
+- An `extraction` journal entry for an interaction uses request id `uuid5(interaction_id, "extraction")`, so each interaction stores its memories once.
+- An interaction has status `done` only in the transaction that stores its extracted memories.
+- Every memory from an extraction has a non-null `source_interaction_id`.
+- Each `normalized_name` appears in one `entities` row.
 
 ## Deviation from the brief
 
@@ -116,4 +158,5 @@ The brief put an `embedding` column on `interactions` and `memories`. Long texts
 
 | ID | Version | Description | Status | Destructive |
 |----|---------|------------|--------|------------|
-| M-001 | 1 | Initial schema | proposed | no |
+| M-001 | 1 | Initial schema | applied | no |
+| M-002 | 2 | Extraction status and entity graph. Proposal: `docs/da-brain/migrations/proposed-schema-v2-extraction-and-graph.md` | approved | no |

@@ -115,7 +115,7 @@ def test_req_007_server_lists_three_tools_with_guidance(live: CoreClient) -> Non
     assert "after" in tools["log_interaction"].description.lower()
     assert "durable" in tools["save_memory"].description.lower()
     assert set(tools["save_memory"].input_schema["required"]) == {"content", "category"}
-    assert set(tools["search_brain"].input_schema["properties"]) == {"query", "limit"}
+    assert set(tools["search_brain"].input_schema["properties"]) == {"query", "limit", "expand", "hops"}
 
 
 # --- REQ-002 ----------------------------------------------------------------------

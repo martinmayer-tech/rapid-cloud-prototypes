@@ -102,7 +102,9 @@ def drain(client: CoreClient, request_id: str, timeout: float = 30.0) -> str:
 # --- REQ-009 AC-3 -----------------------------------------------------------------
 
 
-def test_req_009_ensure_core_starts_a_core_when_none_runs(client: CoreClient, started: list, settings: Settings) -> None:
+def test_req_009_ensure_core_starts_a_core_when_none_runs(
+    client: CoreClient, started: list, settings: Settings
+) -> None:
     with pytest.raises(CoreUnavailable):
         client.health()
 
@@ -164,7 +166,9 @@ def test_req_009_two_adapters_racing_end_with_one_core(settings: Settings, start
             c.close()
 
 
-def test_req_009_ensure_core_raises_when_the_core_cannot_start(client: CoreClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_req_009_ensure_core_raises_when_the_core_cannot_start(
+    client: CoreClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("DA_BRAIN_EMBEDDER", "bogus")
 
     with pytest.raises(CoreUnavailable):

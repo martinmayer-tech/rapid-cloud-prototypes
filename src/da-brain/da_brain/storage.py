@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import re
 import sqlite3
 import struct
@@ -21,9 +22,24 @@ from pathlib import Path
 
 import sqlite_vec
 
-from da_brain.models import ChunkHit, ChunkInput, InteractionRow, MemoryRow, OwnerType
+from da_brain.models import (
+    EXTRACTION_STATUSES,
+    ChunkHit,
+    ChunkInput,
+    ExpandedHit,
+    ExtractedMemory,
+    InteractionRow,
+    MemoryRow,
+    OwnerType,
+    normalise_name,
+)
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+
+# Stored vectors are float32, so a cosine of exactly the threshold can come back a few
+# millionths short. This slack keeps "at the threshold" a match.
+SIMILARITY_SLACK = 1e-6
+_MIN_HOPS, _MAX_HOPS = 1, 3
 
 log = logging.getLogger("da_brain.storage")
 
@@ -102,6 +118,49 @@ _SCHEMA = (
     """,
 )
 
+_SCHEMA_V2 = (
+    "alter table interactions add column extraction_status text not null default 'pending' "
+    "check (extraction_status in ('pending', 'done', 'paused', 'failed'))",
+    "create index if not exists ix_interactions_extraction_status on interactions(extraction_status)",
+    """
+    create table if not exists entities (
+        id integer primary key autoincrement,
+        name text not null,
+        normalized_name text not null unique,
+        type text not null
+    )
+    """,
+    """
+    create table if not exists memory_entities (
+        memory_id text not null references memories(id),
+        entity_id integer not null references entities(id),
+        primary key (memory_id, entity_id)
+    )
+    """,
+    "create index if not exists ix_memory_entities_entity on memory_entities(entity_id)",
+    """
+    create table if not exists relations (
+        id integer primary key autoincrement,
+        subject_entity_id integer not null references entities(id),
+        predicate text not null,
+        object_entity_id integer not null references entities(id),
+        source_memory_id text not null references memories(id),
+        unique (subject_entity_id, predicate, object_entity_id)
+    )
+    """,
+    "create index if not exists ix_relations_subject on relations(subject_entity_id)",
+    "create index if not exists ix_relations_object on relations(object_entity_id)",
+)
+
+# One breadth-first step: each frontier memory, a shared entity, and a linked memory.
+_EXPAND_STEP_SQL = """
+    select own.memory_id, e.name, linked.memory_id
+    from memory_entities own
+    join entities e on e.id = own.entity_id
+    join memory_entities linked on linked.entity_id = e.id and linked.memory_id <> own.memory_id
+    where own.memory_id in (select value from json_each(:frontier))
+"""
+
 _MEMORY_COLUMNS = ("id, request_id, created_at, updated_at, category, content, "
                    "source_interaction_id, importance_score, tags")
 _INTERACTION_COLUMNS = ("id, request_id, session_id, timestamp, user_request, "
@@ -124,10 +183,23 @@ def _fts_query(text: str) -> str:
     return " OR ".join(f'"{word}"' for word in _WORD.findall(text))
 
 
-def _cosine_distance(a: list[float], b: list[float]) -> float:
+def _unpack_vector(blob: bytes) -> list[float]:
+    return list(struct.unpack(f"{len(blob) // 4}f", blob))
+
+
+_EDGE_NOISE = re.compile(r"^[\W_]+|[\W_]+$")
+
+
+def _normalise_text(text: str) -> str:
+    """Lower case, single spaces, and no edge punctuation or whitespace."""
+    return _EDGE_NOISE.sub("", normalise_name(text))
+
+
+def cosine_similarity(a: list[float], b: list[float]) -> float:
+    """Cosine similarity of two vectors, 0.0 when either has no length."""
     dot = sum(x * y for x, y in zip(a, b, strict=True))
     norm = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
-    return 1.0 if norm == 0.0 else 1.0 - dot / norm
+    return 0.0 if norm == 0.0 else dot / norm
 
 
 class Storage:
@@ -205,18 +277,46 @@ class Storage:
     # --- schema -------------------------------------------------------------
 
     def migrate(self) -> int:
-        with self._transaction() as conn:
-            for statement in _SCHEMA:
-                conn.execute(statement)
-            if self.vector_backend == "sqlite-vec":
-                conn.execute("create virtual table if not exists chunk_vec using vec0("
-                             f"embedding float[{int(self.dimensions)}])")
-            else:
-                conn.execute("create table if not exists chunk_vec_py ("
-                             "chunk_id integer primary key, embedding blob not null)")
-            conn.execute("insert or ignore into schema_version(version, applied_at) "
-                         "values (?, ?)", (SCHEMA_VERSION, datetime.now(UTC).isoformat()))
+        with self._lock:
+            if self.schema_version() == 1:
+                self._backup_v1()
+            with self._transaction() as conn:
+                for statement in _SCHEMA:
+                    conn.execute(statement)
+                if self.vector_backend == "sqlite-vec":
+                    conn.execute("create virtual table if not exists chunk_vec using vec0("
+                                 f"embedding float[{int(self.dimensions)}])")
+                else:
+                    conn.execute("create table if not exists chunk_vec_py ("
+                                 "chunk_id integer primary key, embedding blob not null)")
+                applied = conn.execute("select max(version) from schema_version").fetchone()[0] or 0
+                self._record_version(conn, 1)
+                if applied < 2:
+                    for statement in _SCHEMA_V2:
+                        conn.execute(statement)
+                    self._record_version(conn, 2)
         return self.schema_version()
+
+    @staticmethod
+    def _record_version(conn: sqlite3.Connection, version: int) -> None:
+        conn.execute("insert or ignore into schema_version(version, applied_at) values (?, ?)",
+                     (version, datetime.now(UTC).isoformat()))
+
+    def _backup_v1(self) -> None:
+        """Copy a version 1 brain to ``{db_path}.v1.bak`` at mode 0600. Never overwrite a backup."""
+        backup = self.db_path.with_name(self.db_path.name + ".v1.bak")
+        if backup.exists():
+            return
+        partial = backup.with_name(backup.name + ".partial")
+        partial.unlink(missing_ok=True)
+        os.close(os.open(partial, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+        target = sqlite3.connect(str(partial))
+        try:
+            self._connection().backup(target)
+        finally:
+            target.close()
+        partial.chmod(0o600)
+        partial.replace(backup)
 
     def schema_version(self) -> int:
         with self._lock:
@@ -355,8 +455,7 @@ class Storage:
     def _python_nearest(conn: sqlite3.Connection, vector: list[float], limit: int) -> list[int]:
         scored: list[tuple[float, int]] = []
         for chunk_id, blob in conn.execute("select chunk_id, embedding from chunk_vec_py"):
-            stored = list(struct.unpack(f"{len(blob) // 4}f", blob))
-            scored.append((_cosine_distance(vector, stored), chunk_id))
+            scored.append((1.0 - cosine_similarity(vector, _unpack_vector(blob)), chunk_id))
         scored.sort()
         return [chunk_id for _, chunk_id in scored[:limit]]
 
@@ -387,8 +486,9 @@ class Storage:
         return None if row is None else _interaction_row(row)
 
     def recent_memories(self, limit: int = 10) -> list[MemoryRow]:
-        """Newest first by ``created_at``."""
-        return self._memories("", (), limit)
+        """Newest first by ``created_at``. Leaves out extracted preferences and decisions."""
+        return self._memories("where not (source_interaction_id is not null "
+                              "and category in ('preference', 'decision'))", (), limit)
 
     def project_memories(self, limit: int = 20) -> list[MemoryRow]:
         """Category ``project``, newest first."""
@@ -410,3 +510,176 @@ class Storage:
             conn = self._connection()
             return {table: conn.execute(f"select count(*) from {table}").fetchone()[0]
                     for table in ("interactions", "memories", "chunks")}
+
+    # --- extraction status --------------------------------------------------
+
+    def pending_interactions(self, limit: int = 1) -> list[InteractionRow]:
+        """Interactions awaiting extraction, oldest first."""
+        with self._lock:
+            rows = self._connection().execute(
+                f"select {_INTERACTION_COLUMNS} from interactions where extraction_status = 'pending' "
+                "order by timestamp, rowid limit ?", (limit,)).fetchall()
+        return [_interaction_row(r) for r in rows]
+
+    def extraction_status(self, interaction_id: str) -> str | None:
+        with self._lock:
+            row = self._connection().execute(
+                "select extraction_status from interactions where id = ?",
+                (interaction_id,)).fetchone()
+        return None if row is None else row[0]
+
+    def set_extraction_status(self, interaction_id: str, status: str) -> None:
+        if status not in EXTRACTION_STATUSES:
+            raise ValueError("status: must be one of " + ", ".join(EXTRACTION_STATUSES))
+        with self._transaction() as conn:
+            cursor = conn.execute("update interactions set extraction_status = ? where id = ?",
+                                  (status, interaction_id))
+            if cursor.rowcount == 0:
+                raise ValueError("interaction_id: no such interaction")
+
+    def resume_paused(self) -> int:
+        """Move every paused interaction back to pending. Return how many moved."""
+        with self._transaction() as conn:
+            return conn.execute("update interactions set extraction_status = 'pending' "
+                                "where extraction_status = 'paused'").rowcount
+
+    def pause_pending(self) -> int:
+        """Move every pending interaction to paused. Return how many moved."""
+        with self._transaction() as conn:
+            return conn.execute("update interactions set extraction_status = 'paused' "
+                                "where extraction_status = 'pending'").rowcount
+
+    def extraction_counts(self) -> dict[str, int]:
+        counts = dict.fromkeys(EXTRACTION_STATUSES, 0)
+        with self._lock:
+            rows = self._connection().execute(
+                "select extraction_status, count(*) from interactions group by extraction_status")
+            counts.update(dict(rows.fetchall()))
+        return counts
+
+    # --- extraction results and the entity graph ------------------------------
+
+    def store_extraction(self, interaction_id: str, created_at: str,
+                         memories: list[ExtractedMemory]) -> list[str]:
+        """Store the memories of one extraction and mark the interaction done, in one transaction.
+
+        A memory whose ``request_id`` exists already is skipped. Return the ids it stored.
+        """
+        stored: list[str] = []
+        with self._transaction() as conn:
+            for memory in memories:
+                if self._find_by_request(conn, memory.request_id) is not None:
+                    continue
+                self._insert_extracted_memory(conn, interaction_id, created_at, memory)
+                stored.append(memory.memory_id)
+            conn.execute("update interactions set extraction_status = 'done' where id = ?",
+                         (interaction_id,))
+        return stored
+
+    def _insert_extracted_memory(self, conn: sqlite3.Connection, interaction_id: str,
+                                 created_at: str, memory: ExtractedMemory) -> None:
+        conn.execute(
+            f"insert into memories({_MEMORY_COLUMNS}) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (memory.memory_id, memory.request_id, created_at, created_at, memory.category,
+             memory.content, interaction_id, memory.importance_score, json.dumps(memory.tags)))
+        self._insert_chunks(conn, "memory", memory.memory_id, memory.chunks)
+        for entity in memory.entities:
+            entity_id = self._entity_id(conn, entity.name, entity.type)
+            conn.execute("insert or ignore into memory_entities(memory_id, entity_id) values (?, ?)",
+                         (memory.memory_id, entity_id))
+        for relation in memory.relations:
+            conn.execute(
+                "insert or ignore into relations(subject_entity_id, predicate, object_entity_id, "
+                "source_memory_id) values (?, ?, ?, ?)",
+                (self._entity_id(conn, relation.subject, "other"), relation.predicate,
+                 self._entity_id(conn, relation.object, "other"), memory.memory_id))
+
+    @staticmethod
+    def _entity_id(conn: sqlite3.Connection, name: str, entity_type: str) -> int:
+        """Return the entity row for a name. The first spelling and type seen stay."""
+        normalized = normalise_name(name)
+        conn.execute("insert or ignore into entities(name, normalized_name, type) values (?, ?, ?)",
+                     (name, normalized, entity_type))
+        return conn.execute("select id from entities where normalized_name = ?",
+                            (normalized,)).fetchone()[0]
+
+    def entities_for_memory(self, memory_id: str) -> list[tuple[str, str]]:
+        """Return ``(name, type)`` for each entity a memory links to."""
+        with self._lock:
+            rows = self._connection().execute(
+                "select e.name, e.type from memory_entities me join entities e on e.id = me.entity_id "
+                "where me.memory_id = ? order by e.id", (memory_id,)).fetchall()
+        return [(r[0], r[1]) for r in rows]
+
+    def relation_count(self) -> int:
+        with self._lock:
+            return self._connection().execute("select count(*) from relations").fetchone()[0]
+
+    def expand_memories(self, seed_memory_ids: list[str], hops: int) -> list[ExpandedHit]:
+        """Follow memory to entity to memory links up to ``hops`` steps from the seeds.
+
+        Each memory appears once, at its smallest hop count. ``via`` holds the entity names
+        along that path. The seeds are not in the result.
+        """
+        if not _MIN_HOPS <= hops <= _MAX_HOPS:
+            raise ValueError(f"hops: must be between {_MIN_HOPS} and {_MAX_HOPS}")
+        if not seed_memory_ids:
+            return []
+        # A breadth-first walk with a visited set. One query per hop keeps the cost linear
+        # in the links, where a path-per-row recursive query grows as N to the power of hops.
+        paths: dict[str, list[str]] = {memory_id: [] for memory_id in seed_memory_ids}
+        found: dict[str, tuple[int, list[str]]] = {}
+        frontier = list(paths)
+        with self._lock:
+            conn = self._connection()
+            for hop in range(1, hops + 1):
+                step: dict[str, list[str]] = {}
+                rows = conn.execute(_EXPAND_STEP_SQL, {"frontier": json.dumps(frontier)}).fetchall()
+                for source, entity_name, target in rows:
+                    if target in paths:
+                        continue
+                    via = paths[source] + [entity_name]
+                    # Keep the smallest path by its JSON text, so the choice is stable.
+                    if target not in step or json.dumps(via) < json.dumps(step[target]):
+                        step[target] = via
+                if not step:
+                    break
+                for target, via in step.items():
+                    paths[target] = via
+                    found[target] = (hop, via)
+                frontier = list(step)
+            importance = dict(conn.execute(
+                "select id, importance_score from memories where id in (select value from json_each(?))",
+                (json.dumps(list(found)),)).fetchall())
+        ordered = sorted(found, key=lambda m: (found[m][0], -importance.get(m, 0.0), m))
+        return [ExpandedHit(memory_id=m, hops=found[m][0], via=found[m][1]) for m in ordered]
+
+    # --- duplicate lookups ----------------------------------------------------
+
+    def find_similar_memory(self, vector: list[float], threshold: float) -> str | None:
+        """Return the memory with a chunk at cosine similarity ``threshold`` or more, closest first."""
+        best_id, best_similarity = None, threshold - SIMILARITY_SLACK
+        for memory_id, stored in self._memory_vectors():
+            similarity = cosine_similarity(vector, stored)
+            if similarity >= best_similarity:
+                best_id, best_similarity = memory_id, similarity
+        return best_id
+
+    def _memory_vectors(self) -> list[tuple[str, list[float]]]:
+        table, key = (("chunk_vec", "rowid") if self.vector_backend == "sqlite-vec"
+                      else ("chunk_vec_py", "chunk_id"))
+        with self._lock:
+            rows = self._connection().execute(
+                f"select c.owner_id, v.embedding from chunks c join {table} v on v.{key} = c.id "
+                "where c.owner_type = 'memory'").fetchall()
+        return [(r[0], _unpack_vector(r[1])) for r in rows]
+
+    def find_memory_by_normalised_text(self, text: str) -> str | None:
+        """Return a memory whose content equals ``text`` after normalising both."""
+        wanted = _normalise_text(text)
+        if not wanted:
+            return None
+        with self._lock:
+            rows = self._connection().execute(
+                "select id, content from memories order by created_at, id").fetchall()
+        return next((row[0] for row in rows if _normalise_text(row[1]) == wanted), None)

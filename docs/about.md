@@ -1,5 +1,5 @@
 ---
-version: "0.1.0"
+version: "0.2.0"
 feature: "0000007-da-brain-core"
 updated: "29 NOV 2026"
 ---
@@ -11,6 +11,6 @@ updated: "29 NOV 2026"
 
 | Field | Value |
 |-------|-------|
-| Version | `0.1.0` |
+| Version | `0.2.0` |
 | Last feature | `0000007-da-brain-core` |
 | Updated | `29 NOV 2026` |

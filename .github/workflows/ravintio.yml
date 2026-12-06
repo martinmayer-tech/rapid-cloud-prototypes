@@ -2,7 +2,7 @@ name: RAVINTIO Strict Pipeline
 
 on:
   pull_request:
-    types: [ opened, synchronize, reopened, closed ]
+    types: [ opened, edited, synchronize, reopened, closed ]
     branches: [ main, master, 'initiative/**' ]
   push:
     branches: [ main, master, 'initiative/**' ]
