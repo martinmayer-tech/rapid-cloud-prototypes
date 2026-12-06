@@ -1,7 +1,7 @@
 ---
 title: "ADR 0010: da-brain entity graph in SQLite"
 summary: "The core owns entity, link, and relation tables in brain.db and expands search with a breadth-first walk up to 3 hops."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.2.0"
 ---

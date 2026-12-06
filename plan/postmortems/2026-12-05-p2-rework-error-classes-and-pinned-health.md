@@ -21,8 +21,8 @@ P2 reworked two requirements. Under REQ-001, a 408 or a plain 429 after the SDK 
 
 | Time | Event | Evidence |
 |------|-------|----------|
-| 2026-11-29T21:43:59Z | P1 wrote REQ-001: any API error outside the credit cases sets `failed` | commit `02895bf`, `plan/current/requirements/req-001-memory-extractor.md` |
-| 2026-11-29T21:44:46Z | P1 wrote the execution plan. `## Test impact` lists pack suites only, and U7's writes omit `tests/test_core.py` | commit `7505802`, `plan/current/execution-plan.md` |
+| 2026-11-29T21:43:59Z | P1 wrote REQ-001: any API error outside the credit cases sets `failed` | commit `02895bf`, `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/requirements/req-001-memory-extractor.md` |
+| 2026-11-29T21:44:46Z | P1 wrote the execution plan. `## Test impact` lists pack suites only, and U7's writes omit `tests/test_core.py` | commit `7505802`, `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/execution-plan.md` |
 | 2026-12-05T10:57:44Z | U5 built the extractor to REQ-001 as written | commit `e4f852f` |
 | 2026-12-05T11:00:29Z | A review found the 408 and 429 loss path. REQ-001, ADR-0008, and the code now leave the interaction `pending` | commit `47bae36`, build-log `Rework: REQ-001` line |
 | 2026-12-05T11:05:27Z | U7 added `extraction` to health. `test_req_009_health_reports_schema_and_pending_writes` failed | commit `f64cfe5`, `src/da-brain/tests/test_core.py` |
@@ -46,4 +46,4 @@ First missed chance to catch it: P1. The requirement and the test impact table c
 |------|--------|--------|-------|----------|-------------|-----|
 | corrective | Leave 408 and plain 429 `pending`, and update the pinned health test | done | the agent | `src/da-brain/da_brain/extractor.py`, `src/da-brain/tests/test_core.py` | `tests/test_extractor.py`, full suite 451 passed | `47bae36`, `51e0283` |
 | preventive | Add plan skill prompts for API error classes and for exact-body tests of a changed response | filed | the human | `plan/backlog/0000047-plan-test-impact-and-error-classes/entry.md` | review of the next execution plan | 0000047 |
-| detective | The per-batch improvement review ran in this run and caught the REQ-001 gap before P3 | done | the agent | `plan/current/build-log.md` | the `Improve:` and `Rework:` lines | `47bae36` |
+| detective | The per-batch improvement review ran in this run and caught the REQ-001 gap before P3 | done | the agent | `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/build-log.md` | the `Improve:` and `Rework:` lines | `47bae36` |

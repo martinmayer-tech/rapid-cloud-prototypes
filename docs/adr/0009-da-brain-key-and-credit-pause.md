@@ -1,7 +1,7 @@
 ---
 title: "ADR 0009: da-brain Claude API key and credit pause"
 summary: "The key comes from the macOS Keychain or the environment, never a file, and extraction pauses for an hour on a credit error."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.2.0"
 ---

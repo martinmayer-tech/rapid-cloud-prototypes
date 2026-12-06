@@ -30,7 +30,7 @@ version: "0.2.0"
 - `ravintio-zero/version-files.txt` no longer lists `ravintio-zero/component.yml`. The vendored pack keeps its own version `0.152.0`, so the product version check ignores it.
 - The `pull_request` trigger in `.github/workflows/ravintio.yml` now lists `edited` beside `opened`, `synchronize`, `reopened`, and `closed`. The `closed` type existed before this change. PR checks now re-run when a description changes.
 - Pack source: the pack source needs the same `version-files.txt` fix. R-017 records the risk that a setup refresh restores the line in a downstream repo. The pack source repository should adopt the fix so a refresh stops restoring it.
-- Expected failures: removing the line makes two pack suites fail that pass on the base commit. They are `test-0000378-req-001-version-files.sh` and `test-0000420-req-001-optional-version-files.sh`. The human accepted both in Q-001 (2026-12-05), and `plan/current/baseline-failures.md` lists them. Risk R-023 tracks the acceptance.
+- Expected failures: removing the line makes two pack suites fail that pass on the base commit. They are `test-0000378-req-001-version-files.sh` and `test-0000420-req-001-optional-version-files.sh`. The human accepted both in Q-001 (2026-12-05), and `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/baseline-failures.md` lists them. Risk R-023 tracks the acceptance.
 
 ## Why
 

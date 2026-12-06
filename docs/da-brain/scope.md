@@ -3,7 +3,7 @@
 **Component:** da-brain
 **Feature:** 0000007-da-brain-core, 0000037-da-brain-memory-capture
 
-The authoritative scope is `plan/_archive/0000007-da-brain-core-2026-11-29/scope.md` for release 0.1.0 and `plan/current/scope.md` for release 0.2.0. This file states what the code delivers.
+The authoritative scope is `plan/_archive/0000007-da-brain-core-2026-11-29/scope.md` for release 0.1.0 and `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/scope.md` for release 0.2.0. This file states what the code delivers.
 
 ## Delivered in release 0.1.0
 

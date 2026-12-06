@@ -3,7 +3,7 @@
 **Component:** da-brain
 **Feature:** 0000007-da-brain-core, 0000037-da-brain-memory-capture
 
-This file lists every way a client talks to da-brain. The core API schema lives in `plan/current/openapi-spec.yaml`. The release 1 schema lives in `plan/_archive/0000007-da-brain-core-2026-11-29/openapi-spec.yaml`.
+This file lists every way a client talks to da-brain. The core API schema lives in `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/openapi-spec.yaml`. The release 1 schema lives in `plan/_archive/0000007-da-brain-core-2026-11-29/openapi-spec.yaml`.
 
 ## MCP tools
 
@@ -131,7 +131,7 @@ Errors:
 - `404` for an unknown queue id.
 - `500` when the core cannot write the journal file.
 
-Read `plan/current/openapi-spec.yaml` for the full schemas. The client module `da_brain/client.py` wraps each route in `CoreClient`.
+Read `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/openapi-spec.yaml` for the full schemas. The client module `da_brain/client.py` wraps each route in `CoreClient`.
 
 ## Hook client
 

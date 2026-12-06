@@ -15,11 +15,11 @@ Last updated: 0000037-da-brain-memory-capture
 | [ADR-0004](adr/0004-da-brain-embeddings-azure-openai.md) | da-brain embeddings on Azure OpenAI | 0000007-da-brain-core | accepted | `text-embedding-3-small` through an embedder interface, with Entra ID sign-in and no API key. |
 | [ADR-0005](adr/0005-da-brain-hybrid-search.md) | da-brain hybrid search by rank fusion | 0000007-da-brain-core | accepted | Reciprocal rank fusion at k = 60 over FTS5 and `sqlite-vec` ranks. |
 | [ADR-0006](adr/0006-prototype-repo-layout.md) | prototype repo layout | 0000007-da-brain-core | accepted | Code in `src/{id}/`, docs in `docs/{id}/`, migration proposals in `docs/{id}/migrations/`. |
-| [ADR-0007](adr/0007-da-brain-release-2-stack.md) | da-brain release 2 stack additions | 0000037-da-brain-memory-capture | proposed | The `anthropic` SDK joins at runtime and `ruff` joins in development. The rest of the ADR-0001 stack stays. |
-| [ADR-0008](adr/0008-da-brain-background-extraction.md) | da-brain background extraction through the journal | 0000037-da-brain-memory-capture | proposed | The core extracts memories in its own thread with `claude-haiku-5-5`. It stores each extraction through the write journal, so each lands once. |
-| [ADR-0009](adr/0009-da-brain-key-and-credit-pause.md) | da-brain Claude API key and credit pause | 0000037-da-brain-memory-capture | proposed | The key comes from the macOS Keychain or the environment, never a file. Extraction pauses for an hour on a credit error. |
-| [ADR-0010](adr/0010-da-brain-entity-graph.md) | da-brain entity graph in SQLite | 0000037-da-brain-memory-capture | proposed | The core owns entity, link, and relation tables in `brain.db`. Search expands with a breadth-first walk up to 3 hops. |
-| [ADR-0011](adr/0011-da-brain-cli.md) | da-brain CLI on Opus 5.5 | 0000037-da-brain-memory-capture | proposed | A `da-brain` command answers questions with brain context on `claude-opus-5-5` and reports extraction status. |
+| [ADR-0007](adr/0007-da-brain-release-2-stack.md) | da-brain release 2 stack additions | 0000037-da-brain-memory-capture | accepted | The `anthropic` SDK joins at runtime and `ruff` joins in development. The rest of the ADR-0001 stack stays. |
+| [ADR-0008](adr/0008-da-brain-background-extraction.md) | da-brain background extraction through the journal | 0000037-da-brain-memory-capture | accepted | The core extracts memories in its own thread with `claude-haiku-5-5`. It stores each extraction through the write journal, so each lands once. |
+| [ADR-0009](adr/0009-da-brain-key-and-credit-pause.md) | da-brain Claude API key and credit pause | 0000037-da-brain-memory-capture | accepted | The key comes from the macOS Keychain or the environment, never a file. Extraction pauses for an hour on a credit error. |
+| [ADR-0010](adr/0010-da-brain-entity-graph.md) | da-brain entity graph in SQLite | 0000037-da-brain-memory-capture | accepted | The core owns entity, link, and relation tables in `brain.db`. Search expands with a breadth-first walk up to 3 hops. |
+| [ADR-0011](adr/0011-da-brain-cli.md) | da-brain CLI on Opus 5.5 | 0000037-da-brain-memory-capture | accepted | A `da-brain` command answers questions with brain context on `claude-opus-5-5` and reports extraction status. |
 
 ## Status Definitions
 

@@ -55,7 +55,7 @@ stack:
   ci: "github-actions"
 
 contract:
-  apiSpec: "plan/current/openapi-spec.yaml"
+  apiSpec: "plan/_archive/0000037-da-brain-memory-capture-2026-12-05/openapi-spec.yaml"
   inputs:
     - name: "save_memory"
       type: "mcp-tool"

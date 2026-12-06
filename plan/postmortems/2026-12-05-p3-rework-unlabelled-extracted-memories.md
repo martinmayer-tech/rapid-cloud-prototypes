@@ -22,9 +22,9 @@ The P3 security review stopped the run on S-015, a high finding. Extracted memor
 | Time | Event | Evidence |
 |------|-------|----------|
 | 2026-11-28T14:36:48Z | Release 1 left S-003 open as backlog 0000028, rated medium | commit `bc6e15b`, `plan/backlog/0000028-da-brain-untrusted-memory-labels/entry.md` |
-| 2026-12-05T10:41:12Z | P1 carried the risk as R-022 at medium and left the MCP side to 0000028 | commit `d6ec809`, `plan/current/risk-register.md` R-022 row |
+| 2026-12-05T10:41:12Z | P1 carried the risk as R-022 at medium and left the MCP side to 0000028 | commit `d6ec809`, `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/risk-register.md` R-022 row |
 | 2026-12-05T10:57:44Z | U5 added the extractor, which stores memories from any logged text | commit `e4f852f` |
-| 2026-12-05T11:23:41Z | The security review rated the path high as S-015 | commit `21b67f3`, `plan/current/security-report.md` |
+| 2026-12-05T11:23:41Z | The security review rated the path high as S-015 | commit `21b67f3`, `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/security-report.md` |
 | 2026-12-05T11:24:13Z | P3 stopped for the human | build-log `Blocked: P3` line |
 | 2026-12-05T11:50:25Z | The human chose option 1, origin labels | build-log `Resolved: P3` line |
 | 2026-12-05T11:56:28Z | Results carry `origin`, and recent context drops extracted preferences and decisions | commit `4280202` |
@@ -47,4 +47,4 @@ First missed chance to catch it: P1. The risk register could have re-rated R-022
 |------|--------|--------|-------|----------|-------------|-----|
 | corrective | Label each result with `origin`, mark extracted memories unverified, and keep extracted preferences and decisions out of recent context | done | the agent | `src/da-brain/da_brain/search.py`, `src/da-brain/da_brain/storage.py`, `src/da-brain/da_brain/mcp_server.py`, `src/da-brain/da_brain/cli.py` | `tests/test_origin.py`, full suite 456 passed | `4280202` |
 | preventive | Add a plan skill step that re-rates each open security finding a feature touches | filed | the human | `plan/backlog/0000048-plan-rerate-carried-security-findings/entry.md` | review of the next risk register | 0000048 |
-| detective | The P3 security review traced the new path and stopped the run before ship | done | the agent | `plan/current/security-report.md` | the `Blocked: P3` line | `21b67f3` |
+| detective | The P3 security review traced the new path and stopped the run before ship | done | the agent | `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/security-report.md` | the `Blocked: P3` line | `21b67f3` |

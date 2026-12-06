@@ -46,7 +46,7 @@ URI versioning. Every core API path starts with `/v1/`. Release 0.2.0 adds field
 
 | Component | OpenAPI Spec |
 |-----------|-------------|
-| da-brain 0.2.0 | `plan/current/openapi-spec.yaml` until ship archives it |
+| da-brain 0.2.0 | `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/openapi-spec.yaml` until ship archives it |
 | da-brain 0.1.0 | `plan/_archive/0000007-da-brain-core-2026-11-29/openapi-spec.yaml` |
 
 See the [interface contract](da-brain/interface-contract.md) for parameters and results.

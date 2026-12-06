@@ -78,8 +78,8 @@ On first start, the core backs up a release 1 brain to `brain.db.v1.bak` and upg
 - ADR-0004: Embeddings come from Azure OpenAI with Entra ID sign-in and no API key.
 - ADR-0005: Search merges keyword and vector ranks by reciprocal rank fusion at k = 60.
 - ADR-0006: Code lives in `src/{id}/` and docs in `docs/{id}/`.
-- ADR-0007 (proposed): The `anthropic` SDK joins at runtime and `ruff` joins in development.
-- ADR-0008 (proposed): The core extracts memories in its own thread and stores each extraction through the journal.
-- ADR-0009 (proposed): The key comes from the Keychain or the environment. Extraction pauses on a credit error.
-- ADR-0010 (proposed): The entity graph lives in SQLite. Search expands with a breadth-first walk up to 3 hops.
-- ADR-0011 (proposed): The `da-brain` CLI answers on `claude-opus-5-5` and reports extraction status.
+- ADR-0007 (accepted): The `anthropic` SDK joins at runtime and `ruff` joins in development.
+- ADR-0008 (accepted): The core extracts memories in its own thread and stores each extraction through the journal.
+- ADR-0009 (accepted): The key comes from the Keychain or the environment. Extraction pauses on a credit error.
+- ADR-0010 (accepted): The entity graph lives in SQLite. Search expands with a breadth-first walk up to 3 hops.
+- ADR-0011 (accepted): The `da-brain` CLI answers on `claude-opus-5-5` and reports extraction status.

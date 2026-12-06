@@ -4,7 +4,7 @@
 **Feature:** 0000007-da-brain-core, 0000037-da-brain-memory-capture
 **Overall level:** medium
 
-The full registers are `plan/_archive/0000007-da-brain-core-2026-11-29/risk-register.md` for R-001 to R-013 and `plan/current/risk-register.md` for R-014 to R-025. These tables record how each risk stands in the code.
+The full registers are `plan/_archive/0000007-da-brain-core-2026-11-29/risk-register.md` for R-001 to R-013 and `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/risk-register.md` for R-014 to R-025. These tables record how each risk stands in the code.
 
 | ID | Risk | Status in the code |
 |----|------|--------------------|
@@ -28,7 +28,7 @@ The full registers are `plan/_archive/0000007-da-brain-core-2026-11-29/risk-regi
 | R-020 | The upgrade damages a 0.1.0 brain | `Storage.migrate` copies a version 1 brain to `brain.db.v1.bak` at mode `0600` and never overwrites it. Version 2 applies in one transaction. `tests/test_upgrade.py` counts rows before and after. |
 | R-021 | A dense graph slows expansion | `hops` stops at 3. Expansion walks one query for each hop with a visited set, so cost grows with the links and not with the paths. A test runs a hub entity. |
 | R-022 | Extracted text holds instructions that steer a later session | Every result carries `origin`. `search_brain` and `brain://recent-context` mark extracted memories `(extracted, unverified)`, and recent context leaves out extracted preferences and decisions (finding S-015, commit 4280202). The CLI labels the context as stored data, shows `origin`, and escapes `<` in it. A label warns the model and does not block it (entry 0000028). |
-| R-023 | Editing `version-files.txt` makes two pack suites fail that pass on the base commit | Accepted by the human. `plan/current/baseline-failures.md` lists them. |
+| R-023 | Editing `version-files.txt` makes two pack suites fail that pass on the base commit | Accepted by the human. `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/baseline-failures.md` lists them. |
 | R-024 | Haiku 5.5 rejects `output_config.format` | Not realised. The extractor sends `output_config.format` with a JSON schema. The strict-tool fallback stays unused. |
 | R-025 | The `security` command is missing or prompts for access | `keys.get_api_key` gives the command 5 seconds, then reads `ANTHROPIC_API_KEY`. A test covers a missing command and a timeout. |
 

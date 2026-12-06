@@ -1,7 +1,7 @@
 ---
 title: "ADR 0007: da-brain release 2 stack additions"
 summary: "da-brain adds the anthropic SDK at runtime and ruff in development. The rest of the ADR-0001 stack stays."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.2.0"
 ---

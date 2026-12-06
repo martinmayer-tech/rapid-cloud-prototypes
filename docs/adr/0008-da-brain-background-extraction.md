@@ -1,7 +1,7 @@
 ---
 title: "ADR 0008: da-brain background extraction through the journal"
 summary: "The core extracts memories in its own thread with Haiku 5.5, and stores each extraction through the write journal so it lands once."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.2.0"
 ---

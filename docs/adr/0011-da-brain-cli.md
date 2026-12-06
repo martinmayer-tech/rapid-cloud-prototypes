@@ -1,7 +1,7 @@
 ---
 title: "ADR 0011: da-brain CLI on Opus 5.5"
 summary: "A da-brain command answers questions with brain context on claude-opus-5-5 and reports extraction status."
-status: "proposed"
+status: "accepted"
 component: "da-brain"
 version: "0.2.0"
 ---

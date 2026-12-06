@@ -54,7 +54,7 @@ The embedder calls the API version `2024-10-21`. The release 1 cost model is in 
 | Claude API, model `claude-opus-5-5` | `da-brain ask` sends the question and the top 5 results, with adaptive thinking and server-side refusal fallbacks (beta `server-side-fallback-2026-07-01`). | The same key | The command exits with a code that names the failure. See the interface contract. |
 | macOS Keychain, through `security` | Holds the Claude API key under service `da-brain` and account `anthropic`. | The human's login Keychain | After 5 seconds, a failure, or a missing command, the provider reads `ANTHROPIC_API_KEY`. |
 
-The release 2 cost model is in `plan/current/cost-model.md`. All Claude spend comes from the Claude Max monthly API credit.
+The release 2 cost model is in `plan/_archive/0000037-da-brain-memory-capture-2026-12-05/cost-model.md`. All Claude spend comes from the Claude Max monthly API credit.
 
 ## Tools
 

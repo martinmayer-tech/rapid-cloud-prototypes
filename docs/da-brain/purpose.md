@@ -46,7 +46,7 @@ Only the core writes `brain.db`, `journal/`, and `vault/` (ADR-0002). The adapte
 
 ## Data and cost
 
-All data sits in `~/.da-brain/`, or in the folder that `DA_BRAIN_HOME` names. Two services receive text. Azure OpenAI receives it for embedding. The Claude API receives each interaction for extraction, and each `da-brain ask` question with its results. The Claude API key never sits in a file. Embeddings cost under $2 a month at heavy use. Extraction and CLI answers add about $10 a month of Claude credit (`plan/current/cost-model.md`).
+All data sits in `~/.da-brain/`, or in the folder that `DA_BRAIN_HOME` names. Two services receive text. Azure OpenAI receives it for embedding. The Claude API receives each interaction for extraction, and each `da-brain ask` question with its results. The Claude API key never sits in a file. Embeddings cost under $2 a month at heavy use. Extraction and CLI answers add about $10 a month of Claude credit (`plan/_archive/0000037-da-brain-memory-capture-2026-12-05/cost-model.md`).
 
 ## Related documents
 
