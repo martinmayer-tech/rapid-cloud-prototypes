@@ -229,6 +229,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `Changelog, archive, build report, version 0.2.0, PR` |
 - Blocked: P4: build-log-check fails on the P2 start against P1 commit `6ca0fe5`, the known false positive in backlog 0000034 (2026-12-05T12:00:35Z)
+- Resolved: P4: the human chose option 1. The P2 start finding is the known check 10 false positive, so ship proceeds (2026-12-06T00:06:22Z)
+- Postmortem: plan/postmortems/2026-11-29-build-log-check-p1-manifest.md (2026-12-06T00:06:22Z)
+- Complete: P4 (2026-12-06T00:06:22Z)
 
 ## Summary (filled at ship, P4)
 
