@@ -21,7 +21,7 @@ from typing import Any, Literal
 
 log = logging.getLogger("da_brain.journal")
 
-Kind = Literal["memory", "interaction"]
+Kind = Literal["memory", "interaction", "extraction"]
 
 FAILED_DIR_NAME = "failed"
 _SUFFIX = ".json"

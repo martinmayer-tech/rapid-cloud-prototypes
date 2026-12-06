@@ -15,12 +15,21 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 CATEGORIES = ("fact", "preference", "project", "decision")
 Category = Literal["fact", "preference", "project", "decision"]
 OwnerType = Literal["memory", "interaction"]
+EXTRACTION_STATUSES = ("pending", "done", "paused", "failed")
+ExtractionStatus = Literal["pending", "done", "paused", "failed"]
+ENTITY_TYPES = ("person", "project", "tool", "organisation", "place", "other")
+EntityType = Literal["person", "project", "tool", "organisation", "place", "other"]
 
 TAG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,49}$")
 SESSION_PATTERN = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 MAX_TAGS = 20
 MAX_MEMORY_CHARS = 32_000
 MAX_INTERACTION_CHARS = 200_000
+
+
+def normalise_name(name: str) -> str:
+    """Return the normalised name: lower case, edge whitespace removed, inner whitespace collapsed."""
+    return " ".join(name.lower().split())
 
 
 def _normalise_tags(tags: list[str]) -> list[str]:
@@ -108,3 +117,40 @@ class InteractionRow:
     user_request: str
     assistant_output: str
     tags: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ExtractedEntity:
+    name: str
+    type: str
+
+
+@dataclass(frozen=True)
+class ExtractedRelation:
+    subject: str
+    predicate: str
+    object: str
+
+
+@dataclass(frozen=True)
+class ExtractedMemory:
+    """One memory from an extraction, with its chunks, entities, relations, and tags."""
+
+    memory_id: str
+    request_id: str
+    category: str
+    content: str
+    importance_score: float
+    chunks: list[ChunkInput]
+    entities: list[ExtractedEntity] = field(default_factory=list)
+    relations: list[ExtractedRelation] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ExpandedHit:
+    """A memory reached by expansion: its distance in hops and the entity names on the path."""
+
+    memory_id: str
+    hops: int
+    via: list[str]

@@ -6,7 +6,7 @@
 
 id: "rapid-cloud-prototypes"
 name: "Rapid cloud prototypes"
-version: "0.1.0"
+version: "0.2.0"
 feature: "0000007-da-brain-core"
 
 # The release version is the highest component version, read at ship (P4).

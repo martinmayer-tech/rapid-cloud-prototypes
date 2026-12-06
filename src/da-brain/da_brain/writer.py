@@ -25,7 +25,7 @@ from da_brain.embedder import (
     chunk_text,
 )
 from da_brain.journal import Journal, JournalEntry
-from da_brain.models import ChunkInput
+from da_brain.models import ChunkInput, ExtractedEntity, ExtractedMemory, ExtractedRelation
 from da_brain.storage import Storage
 from da_brain.vault import Vault
 
@@ -180,6 +180,13 @@ class Writer:
         except OSError as exc:
             log.error("event=quarantine_failed request_id=%s error=%s",
                       entry.request_id, type(exc).__name__)
+        if entry.kind == "extraction":
+            # Without this the interaction stays pending and nothing ever retries it.
+            try:
+                self.storage.set_extraction_status(entry.payload["interaction_id"], "failed")
+            except Exception as exc:  # noqa: BLE001 - a status failure must not stop the writer
+                log.error("event=status_failed_update_failed request_id=%s error=%s",
+                          entry.request_id, type(exc).__name__)
 
     # --- storing ------------------------------------------------------------
 
@@ -205,11 +212,33 @@ class Writer:
             row_id = self.storage.store_interaction(
                 entry.request_id, str(uuid.uuid4()), payload["session_id"], entry.received_at,
                 payload["request"], payload["output"], list(payload.get("tags", [])), chunks)
+        elif entry.kind == "extraction":
+            if self.storage.extraction_status(payload["interaction_id"]) == "done":
+                self.journal.remove(entry)
+                log.info("event=replay_skipped request_id=%s", entry.request_id)
+                return
+            row_id, chunks = self._store_extraction(entry)
         else:
             raise ValueError("kind: unknown journal entry kind")
         self.journal.remove(entry)
         log.info("event=stored request_id=%s kind=%s row_id=%s chunks=%d",
                  entry.request_id, entry.kind, row_id, len(chunks))
+
+    def _store_extraction(self, entry: JournalEntry) -> tuple[str, list[ChunkInput]]:
+        """Store the memories of one extraction with the status ``done``, then write their vault files."""
+        interaction_id = entry.payload["interaction_id"]
+        memories = []
+        for item in entry.payload["memories"]:
+            chunks = self._chunks(entry, chunk_text(item["content"]))
+            memories.append(ExtractedMemory(
+                memory_id=item["memory_id"], request_id=item["request_id"], category=item["category"],
+                content=item["content"], importance_score=float(item["importance_score"]), chunks=chunks,
+                entities=[ExtractedEntity(**e) for e in item["entities"]],
+                relations=[ExtractedRelation(**r) for r in item["relations"]]))
+        stored = self.storage.store_extraction(interaction_id, entry.received_at, memories)
+        for memory_id in stored:
+            self._write_vault(entry, memory_id)
+        return interaction_id, [chunk for memory in memories for chunk in memory.chunks]
 
     def _chunks(self, entry: JournalEntry, texts: list[str]) -> list[ChunkInput]:
         vectors: list[list[float]] | None = None

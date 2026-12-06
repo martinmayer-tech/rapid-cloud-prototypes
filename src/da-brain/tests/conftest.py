@@ -1,6 +1,6 @@
 """Shared test setup for da-brain (REQ-010).
 
-Every test gets a fresh data folder, the fake embedder, and a network guard
+Every test gets a fresh data folder, the fake embedder, the extractor switched off, and a network guard
 that blocks TCP and UDP connections to anything but the loopback address.
 Unix sockets stay allowed, because the core API runs on one.
 """
@@ -49,6 +49,8 @@ def brain_home(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.Mon
     home = Path(tmp_path_factory.mktemp("b", numbered=True))
     monkeypatch.setenv("DA_BRAIN_HOME", str(home))
     monkeypatch.setenv("DA_BRAIN_EMBEDDER", "fake")
+    # No test core reads the human's Keychain or calls the API. Subprocess cores inherit this.
+    monkeypatch.setenv("DA_BRAIN_EXTRACTOR", "off")
     monkeypatch.delenv("DA_BRAIN_AZURE_ENDPOINT", raising=False)
     monkeypatch.delenv("DA_BRAIN_AZURE_DEPLOYMENT", raising=False)
     return home

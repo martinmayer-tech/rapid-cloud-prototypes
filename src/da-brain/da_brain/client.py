@@ -81,8 +81,11 @@ class CoreClient:
     def queue_status(self, request_id: str) -> dict[str, Any]:
         return self._request("GET", f"/v1/queue/{request_id}")
 
-    def search(self, query: str, limit: int = 10) -> dict[str, Any]:
-        return self._request("GET", "/v1/search", params={"q": query, "limit": limit})
+    def search(self, query: str, limit: int = 10, expand: bool = False, hops: int = 2) -> dict[str, Any]:
+        params: dict[str, Any] = {"q": query, "limit": limit}
+        if expand:
+            params.update(expand="true", hops=hops)
+        return self._request("GET", "/v1/search", params=params)
 
     def recent_context(self) -> dict[str, Any]:
         return self._request("GET", "/v1/recent-context")
