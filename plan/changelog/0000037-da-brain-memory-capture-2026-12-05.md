@@ -9,7 +9,7 @@ version: "0.2.0"
 **Feature:** da-brain memory capture
 **Version:** 0.2.0
 **Date:** 2026-12-05
-**PR:** pending
+**PR:** #3, https://github.com/martinmayer-tech/rapid-cloud-prototypes/pull/3
 **Wave:** not waved
 
 ## What changed
